@@ -24,7 +24,7 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Google+Sans:ital,opsz,wght@0,17..18,400..700;1,17..18,400..700&family=Kanit:wght@500;600&family=Noto+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Kanit:wght@500;600&family=Noto+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.1/css/all.min.css" rel="stylesheet">
 
     <style>
@@ -43,16 +43,16 @@
             --text-secondary: #555555;
             --text-dim: #6B6B6B;
 
-            --font-body: 'Google Sans', 'Noto Sans Thai', sans-serif;
-            --font-display: 'Bebas Neue', 'Kanit', sans-serif;
-            --display-tracking: 0.04em;
-            --display-leading: 1;
-            --display-scale: 1;
+            --font-body: 'Poppins', 'Noto Sans Thai', sans-serif;
+            --font-display: 'Poppins', 'Kanit', sans-serif;
+            --display-tracking: -0.01em;
+            --display-leading: 1.15;
+            --display-scale: 0.72;
             --label-tracking: 0.22em;
             --label-size: 0.7rem;
         }
 
-        /* Thai mode: Bebas Neue has no Thai glyphs, so display type moves to Kanit */
+        /* Thai mode: Poppins has no Thai glyphs, so display type moves to Kanit */
         html[data-lang="th"] {
             --font-display: 'Kanit', 'Noto Sans Thai', sans-serif;
             --display-tracking: 0;
@@ -81,7 +81,7 @@
 
         h1, h2, h3, h4 {
             font-family: var(--font-display);
-            font-weight: 400;
+            font-weight: 600;
             letter-spacing: var(--display-tracking);
             line-height: var(--display-leading);
         }
@@ -121,9 +121,10 @@
             height: 68px; position: relative;
         }
         .nav-brand {
-            font-family: 'Bebas Neue', sans-serif;
-            font-size: 1.4rem; letter-spacing: 0.12em;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.01rem; letter-spacing: -0.01em;
             color: var(--gold); text-decoration: none;
+            font-weight: 600;
         }
         .nav-right { display: flex; align-items: center; gap: 1.75rem; }
         .nav-links { display: flex; gap: 2.25rem; }
@@ -262,10 +263,10 @@
         .back-link:hover { color: var(--gold); gap: 0.85rem; }
         .hero-kicker { font-size: 0.95rem; color: var(--gold); margin-bottom: 0.5rem; }
         .hero-title {
-            font-family: 'Bebas Neue', sans-serif !important;
-            font-weight: 400 !important;
-            font-size: clamp(4rem, 11vw, 9.5rem);
-            line-height: 0.9 !important; letter-spacing: 0.01em !important;
+            font-family: 'Poppins', sans-serif !important;
+            font-weight: 600 !important;
+            font-size: clamp(2.88rem, 7.92vw, 6.84rem);
+            line-height: 1.1 !important; letter-spacing: -0.01em !important;
             color: var(--text-primary);
             margin-bottom: 1.75rem;
         }
@@ -307,7 +308,7 @@
             background: var(--bg-card); padding: 1.6rem 1.75rem;
             border-left: 2px solid var(--gold);
         }
-        .hyp-tag { font-family: 'Bebas Neue', sans-serif; font-size: 1.9rem; line-height: 1; color: var(--gold); padding-top: 0.2rem; }
+        .hyp-tag { font-family: 'Poppins', sans-serif; font-size: 1.37rem; line-height: 1; color: var(--gold); padding-top: 0.2rem; font-weight: 600; }
         .hyp p { color: var(--text-primary); font-size: 0.98rem; }
         .hyp small { display: block; font-size: 0.8rem; color: var(--text-dim); margin-top: 0.5rem; }
 
@@ -321,7 +322,7 @@
             content: ''; position: absolute; top: -4px; left: 0;
             width: 7px; height: 7px; background: var(--gold);
         }
-        .step-no { font-family: 'Bebas Neue', sans-serif; font-size: 2.6rem; line-height: 1; color: var(--gold); }
+        .step-no { font-family: 'Poppins', sans-serif; font-size: 1.87rem; line-height: 1; color: var(--gold); font-weight: 600; }
         .step h3 { font-size: calc(1.45rem * var(--display-scale) + 0.14rem); margin: 0.5rem 0 0.6rem; color: var(--text-primary); }
         .step p { font-size: 0.88rem; color: var(--text-secondary); line-height: 1.6; }
         html[data-lang="th"] .step p { line-height: 1.75; }
@@ -345,7 +346,7 @@
         .cmp td:first-child { color: var(--text-primary); font-weight: 600; white-space: nowrap; }
         .cmp col.c-brand { width: 15%; } .cmp col.c-cat { width: 15%; } .cmp col.c-tone { width: 24%; }
         .cat { display: flex; align-items: center; gap: 0.7rem; }
-        .cat b { font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: 1.5rem; line-height: 1; color: var(--text-primary); width: 1.6rem; }
+        .cat b { font-family: 'Poppins', sans-serif; font-weight: 600; font-size: 1.08rem; line-height: 1; color: var(--text-primary); width: 1.6rem; }
         .cat i { display: block; height: 8px; background: var(--gold); border-radius: 0 2px 2px 0; }
         .table-note { font-size: 0.88rem; color: var(--text-secondary); max-width: 74ch; margin-top: 1.5rem; }
 
@@ -373,7 +374,8 @@
             flex: none; width: 64px; height: 64px; border-radius: 50%;
             border: 1px solid var(--border-strong);
             display: flex; align-items: center; justify-content: center;
-            font-family: 'Bebas Neue', 'Kanit', sans-serif; font-size: 1.7rem; color: var(--gold);
+            font-family: 'Poppins', sans-serif; font-size: 1.22rem; color: var(--gold);
+            font-weight: 600;
         }
         .persona h4 { font-size: calc(1.9rem * var(--display-scale) + 0.1rem); color: var(--text-primary); }
         .persona-type { font-size: 0.85rem; color: var(--gold); }
@@ -441,13 +443,14 @@
         }
         .findings li::before {
             content: counter(f); position: absolute; left: 0; top: 1.25rem;
-            font-family: 'Bebas Neue', sans-serif; font-size: 1.7rem; line-height: 1; color: var(--gold);
+            font-family: 'Poppins', sans-serif; font-size: 1.22rem; line-height: 1; color: var(--gold);
+            font-weight: 600;
         }
 
         /* ── SURVEY CHARTS ── */
         .keyfacts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; margin-bottom: 2px; }
         .keyfact { background: var(--bg-card); padding: 1.5rem 1.75rem; display: flex; align-items: baseline; gap: 1rem; }
-        .keyfact b { font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: 2.6rem; line-height: 1; color: var(--text-primary); }
+        .keyfact b { font-family: 'Poppins', sans-serif; font-weight: 600; font-size: 1.87rem; line-height: 1; color: var(--text-primary); }
         .keyfact span { font-size: 0.88rem; color: var(--text-secondary); line-height: 1.5; }
         .charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; }
         .chart { background: var(--bg-card); padding: 2rem 2rem 1.75rem; }
@@ -486,7 +489,7 @@
         html[data-lang="th"] .lessons p { line-height: 1.75; }
         .closing {
             margin-top: 4.5rem; padding: 2.5rem 0 0; border-top: 1px solid var(--border-strong);
-            font-family: var(--font-display); font-weight: 400;
+            font-family: var(--font-display); font-weight: 500;
             font-size: calc(clamp(1.7rem, 3.2vw, 2.7rem) * var(--display-scale) + 0.1rem);
             letter-spacing: var(--display-tracking);
             line-height: 1.15; color: var(--text-primary); max-width: 30ch;
@@ -511,7 +514,7 @@
         footer { background: var(--bg-deep); border-top: 1px solid var(--border); }
         .footer-container { max-width: 1280px; margin: 0 auto; padding: 5rem 2rem 0; }
         .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 4rem; padding-bottom: 3rem; border-bottom: 1px solid var(--border); }
-        .footer-brand h3 { font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: 1.6rem; letter-spacing: 0.08em; line-height: 1.2; color: var(--gold); margin-bottom: 1rem; }
+        .footer-brand h3 { font-family: 'Poppins', sans-serif; font-weight: 600; font-size: 1.15rem; letter-spacing: -0.01em; line-height: 1.2; color: var(--gold); margin-bottom: 1rem; }
         .footer-brand p { font-size: 0.9rem; color: var(--text-secondary); line-height: 1.75; font-style: italic; max-width: 340px; }
         html[data-lang="th"] .footer-brand p { font-style: normal; }
         .footer-col h4 { font-family: var(--font-body); font-size: var(--label-size); font-weight: 600; letter-spacing: var(--label-tracking); text-transform: uppercase; color: var(--text-dim); margin-bottom: 1.5rem; line-height: 1.5; }
@@ -555,8 +558,9 @@
             position: absolute; right: -14px; transform: translateY(-50%);
             width: 28px; height: 28px; border-radius: 50%;
             background: var(--gold); color: var(--bg-deep);
-            font-family: 'Bebas Neue', sans-serif; font-size: 1.05rem; line-height: 28px; text-align: center;
+            font-family: 'Poppins', sans-serif; font-size: 0.76rem; line-height: 28px; text-align: center;
             box-shadow: 0 0 0 4px var(--bg-deep);
+            font-weight: 600;
         }
         .pins { counter-reset: pin; display: flex; flex-direction: column; }
         .pins li { counter-increment: pin; position: relative; padding: 1.2rem 0 1.2rem 2.75rem; border-top: 1px solid var(--border); }
@@ -564,14 +568,15 @@
         .pins li::before {
             content: counter(pin); position: absolute; left: 0; top: 1.2rem;
             width: 28px; height: 28px; border-radius: 50%; background: var(--gold); color: var(--bg-deep);
-            font-family: 'Bebas Neue', sans-serif; font-size: 1.05rem; line-height: 28px; text-align: center;
+            font-family: 'Poppins', sans-serif; font-size: 0.76rem; line-height: 28px; text-align: center;
+            font-weight: 600;
         }
         .pins p { font-size: 0.9rem; color: var(--text-secondary); line-height: 1.6; }
         html[data-lang="th"] .pins p { line-height: 1.75; }
         .pins p b { color: var(--text-primary); font-weight: 600; }
         .pins small { display: block; margin-top: 0.35rem; font-size: 0.78rem; color: var(--gold); }
 
-        .tag { display: inline-block; font-family: 'Bebas Neue', sans-serif; font-size: 1.05rem; letter-spacing: 0.06em; color: var(--gold); margin-bottom: 0.4rem; }
+        .tag { display: inline-block; font-family: 'Poppins', sans-serif; font-size: 0.76rem; letter-spacing: -0.01em; color: var(--gold); margin-bottom: 0.4rem; font-weight: 600; }
         .next-note { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.82rem; color: var(--text-dim); border: 1px dashed var(--border-strong); padding: 0.35rem 0.8rem; margin-top: 1.25rem; }
 
         @media (max-width: 1100px) {
