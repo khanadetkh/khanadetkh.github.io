@@ -1,0 +1,1221 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>Ad Viewability: UX Case Study | Khanadech Khongsombhatt</title>
+    <meta name="description" content="UX case study: raising ad viewability on Thairath Online by reading ad-server data, prioritising the pages that matter, studying reader behaviour and redesigning ad placement and loading.">
+    <meta name="author" content="Khanadech Khongsombhatt">
+
+    <!-- Language is decided before first paint: ?lang= → saved choice → browser language → English -->
+    <script>
+        (function () {
+            var l = null;
+            try { l = new URLSearchParams(location.search).get('lang') || localStorage.getItem('kk-lang'); } catch (e) {}
+            if (l !== 'th' && l !== 'en') {
+                l = (navigator.language || '').toLowerCase().indexOf('th') === 0 ? 'th' : 'en';
+            }
+            var d = document.documentElement;
+            d.lang = l;
+            d.setAttribute('data-lang', l);
+            d.classList.add('js');
+        })();
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Kanit:wght@500;600&family=Noto+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.1/css/all.min.css" rel="stylesheet">
+
+    <style>
+        /* ── TOKENS (same as index.html) ── */
+        :root {
+            --gold: #111111;
+            --gold-light: #444444;
+            --gold-dim: #6B6B6B;
+            --bg-deep: #FFFFFF;
+            --bg-dark: #FFFFFF;
+            --bg-card: #F6F6F6;
+            --bg-card-hover: #EFEFEF;
+            --border: rgba(0,0,0,0.10);
+            --border-strong: rgba(0,0,0,0.28);
+            --text-primary: #111111;
+            --text-secondary: #555555;
+            --text-dim: #6B6B6B;
+
+            --font-body: 'Poppins', 'Noto Sans Thai', sans-serif;
+            --font-display: 'Poppins', 'Kanit', sans-serif;
+            --display-tracking: -0.01em;
+            --display-leading: 1.15;
+            --display-scale: 0.72;
+            --label-tracking: 0.22em;
+            --label-size: 0.7rem;
+        }
+
+        /* Thai mode: Poppins has no Thai glyphs, so display type moves to Kanit */
+        html[data-lang="th"] {
+            --font-display: 'Kanit', 'Noto Sans Thai', sans-serif;
+            --display-tracking: 0;
+            --display-leading: 1.3;
+            --display-scale: 0.68;
+            --label-tracking: 0.04em;
+            --label-size: 0.8rem;
+        }
+
+        /* ── LANGUAGE SWITCHING ── */
+        html[data-lang="en"] [lang="th"],
+        html[data-lang="th"] [lang="en"] { display: none !important; }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        html { scroll-behavior: smooth; scroll-padding-top: 88px; }
+
+        body {
+            font-family: var(--font-body);
+            background-color: var(--bg-deep);
+            color: var(--text-primary);
+            line-height: 1.7;
+            overflow-x: hidden;
+        }
+        html[data-lang="th"] body { line-height: 1.85; }
+
+        h1, h2, h3, h4 {
+            font-family: var(--font-display);
+            font-weight: 600;
+            letter-spacing: var(--display-tracking);
+            line-height: var(--display-leading);
+        }
+        html[data-lang="th"] h1, html[data-lang="th"] h2,
+        html[data-lang="th"] h3, html[data-lang="th"] h4 { font-weight: 500; }
+
+        a { color: inherit; }
+        ul, ol { list-style: none; }
+        img { max-width: 100%; display: block; }
+
+        :focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+
+        /* ── SCROLL TO TOP ── */
+        .scrollToTop {
+            position: fixed; bottom: 2rem; right: 2rem;
+            width: 44px; height: 44px;
+            background: var(--bg-deep); color: var(--text-primary);
+            border: 1px solid var(--border-strong);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 16px; text-decoration: none; z-index: 100;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .scrollToTop:hover { opacity: 0.75; }
+
+        /* ── HEADER / NAV ── */
+        .site-header {
+            position: sticky; top: 0; z-index: 50;
+            background: rgba(255,255,255,0.92);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border);
+        }
+        .nav-container {
+            max-width: 1280px; margin: 0 auto; padding: 0 2rem;
+            display: flex; align-items: center; justify-content: space-between;
+            height: 68px; position: relative;
+        }
+        .nav-brand {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.01rem; letter-spacing: -0.01em;
+            color: var(--gold); text-decoration: none;
+            font-weight: 600;
+        }
+        .nav-right { display: flex; align-items: center; gap: 1.75rem; }
+        .nav-links { display: flex; gap: 2.25rem; }
+        .nav-links a {
+            font-size: 0.8rem; font-weight: 500;
+            letter-spacing: 0.15em; text-transform: uppercase;
+            color: var(--text-secondary); text-decoration: none;
+            transition: color 0.2s; position: relative;
+        }
+        html[data-lang="th"] .nav-links a { letter-spacing: 0.02em; font-size: 0.9rem; }
+        .nav-links { gap: 1.9rem; }
+        .nav-links a::after {
+            content: ''; position: absolute; bottom: -4px; left: 0;
+            width: 0; height: 1px; background: var(--gold);
+            transition: width 0.3s ease;
+        }
+        .nav-links a:hover { color: var(--gold); }
+        .nav-links a:hover::after { width: 100%; }
+
+        .lang-switch { display: flex; border: 1px solid var(--border-strong); }
+        .lang-switch button {
+            font-family: var(--font-body);
+            font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em;
+            min-width: 44px; height: 34px; padding: 0 0.7rem;
+            background: transparent; color: var(--text-secondary);
+            border: none; cursor: pointer;
+            transition: background 0.2s, color 0.2s;
+        }
+        .lang-switch button + button { border-left: 1px solid var(--border-strong); }
+        .lang-switch button:hover { color: var(--gold); }
+        .lang-switch button[aria-pressed="true"] { background: var(--gold); color: var(--bg-deep); }
+
+        #menu-toggle {
+            display: none; background: none;
+            border: 1px solid var(--border-strong); color: var(--text-secondary);
+            width: 38px; height: 34px; cursor: pointer; font-size: 15px;
+        }
+        #mobile-nav {
+            display: none; position: absolute; top: 100%; left: 0; right: 0;
+            background: rgba(255,255,255,0.98);
+            border-bottom: 1px solid var(--border);
+            padding: 0.5rem 2rem 1rem;
+        }
+        #mobile-nav.open { display: block; }
+        #mobile-nav li { border-bottom: 1px solid var(--border); }
+        #mobile-nav li:last-child { border-bottom: none; }
+        #mobile-nav a {
+            display: block; padding: 0.9rem 0;
+            font-size: 0.9rem; font-weight: 500;
+            color: var(--text-secondary); text-decoration: none;
+        }
+        #mobile-nav a:hover { color: var(--gold); }
+
+        /* ── SHARED SECTION PARTS ── */
+        .wrap { max-width: 1280px; margin: 0 auto; padding: 6rem 2rem; }
+        .band-dark { background: var(--bg-dark); }
+        .band-deep { background: var(--bg-deep); }
+        .gold-divider {
+            width: 100%; height: 1px;
+            background: var(--border);
+        }
+
+        .label {
+            display: inline-flex; align-items: center; gap: 0.75rem;
+            font-size: var(--label-size); font-weight: 600;
+            letter-spacing: var(--label-tracking); text-transform: uppercase;
+            color: var(--gold); margin-bottom: 1rem;
+        }
+
+        .title {
+            font-size: calc(clamp(2.4rem, 4.6vw, 3.8rem) * var(--display-scale));
+            color: var(--text-primary);
+            max-width: 22ch;
+        }
+        html[data-lang="th"] .title { max-width: 28ch; }
+        .lede {
+            font-size: 1.02rem; color: var(--text-secondary);
+            max-width: 66ch; margin-top: 1.1rem;
+        }
+        .head { margin-bottom: 3.25rem; }
+
+        .sub {
+            font-size: calc(1.7rem * var(--display-scale) + 0.12rem);
+            color: var(--text-primary);
+            margin: 4rem 0 0.6rem;
+        }
+        .sub-note { font-size: 0.92rem; color: var(--text-secondary); max-width: 66ch; margin-bottom: 1.75rem; }
+
+        .small-head {
+            font-family: var(--font-body);
+            font-size: var(--label-size); font-weight: 600;
+            letter-spacing: var(--label-tracking); text-transform: uppercase;
+            line-height: 1.5;
+            color: var(--text-dim); margin-bottom: 0.7rem;
+        }
+        html[data-lang="th"] .small-head { font-weight: 600; }
+
+        .dash-list { display: flex; flex-direction: column; gap: 0.5rem; }
+        .dash-list li {
+            position: relative; padding-left: 1.25rem;
+            font-size: 0.9rem; color: var(--text-secondary); line-height: 1.6;
+        }
+        html[data-lang="th"] .dash-list li { line-height: 1.75; }
+        .dash-list li::before {
+            content: ''; position: absolute; left: 0; top: 0.75em;
+            width: 7px; height: 1px; background: var(--gold-dim);
+        }
+        .dash-list strong, .findings strong, .pairs strong { color: var(--text-primary); font-weight: 600; }
+
+        .chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+        .chips li {
+            font-size: 0.78rem; color: var(--text-secondary);
+            border: 1px solid var(--border-strong);
+            padding: 0.15rem 0.6rem; line-height: 1.6;
+        }
+
+        /* ── HERO ── */
+        .case-hero { position: relative; overflow: hidden; background: var(--bg-deep); }
+        .case-hero::before {
+            content: ''; position: absolute; inset: 0;
+            background: none;
+            pointer-events: none;
+        }
+        .hero-grid {
+            max-width: 1280px; margin: 0 auto; padding: 3.5rem 2rem 0;
+            display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 4rem;
+            align-items: end; position: relative;
+        }
+        .hero-text { padding-bottom: 4.5rem; }
+        .back-link {
+            display: inline-flex; align-items: center; gap: 0.6rem;
+            font-size: 0.82rem; font-weight: 500; color: var(--text-secondary);
+            text-decoration: none; margin-bottom: 3.5rem;
+            transition: color 0.2s, gap 0.2s;
+        }
+        .back-link:hover { color: var(--gold); gap: 0.85rem; }
+        .hero-kicker { font-size: 0.95rem; color: var(--gold); margin-bottom: 0.5rem; }
+        .hero-title {
+            font-family: 'Poppins', sans-serif !important;
+            font-weight: 600 !important;
+            font-size: clamp(2.88rem, 7.92vw, 6.84rem);
+            line-height: 1.1 !important; letter-spacing: -0.01em !important;
+            color: var(--text-primary);
+            margin-bottom: 1.75rem;
+        }
+        .hero-lede {
+            font-size: 1.15rem; color: var(--text-primary);
+            max-width: 46ch; line-height: 1.65;
+        }
+        html[data-lang="th"] .hero-lede { line-height: 1.8; max-width: 52ch; }
+
+        .facts {
+            display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+            margin-top: 3.25rem; border-top: 1px solid var(--border-strong);
+        }
+        .facts > div { padding: 1.1rem 1.25rem 0 0; }
+        .facts dt {
+            font-size: var(--label-size); font-weight: 600;
+            letter-spacing: var(--label-tracking); text-transform: uppercase;
+            color: var(--text-dim); margin-bottom: 0.3rem;
+        }
+        .facts dd { font-size: 0.9rem; color: var(--text-primary); line-height: 1.5; }
+        html[data-lang="th"] .facts dd { line-height: 1.65; }
+        .facts a { color: var(--gold); text-decoration: none; border-bottom: 1px solid var(--border-strong); }
+        .facts a:hover { border-bottom-color: var(--gold); }
+
+        .phone { align-self: end; }
+        .phone img {
+            width: 100%; height: auto;
+            -webkit-mask-image: linear-gradient(to bottom, #000 78%, transparent 100%);
+            mask-image: linear-gradient(to bottom, #000 78%, transparent 100%);
+        }
+
+        /* ── PROBLEM ── */
+        .split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 4.5rem; }
+        .prose p { color: var(--text-secondary); max-width: 60ch; }
+        .prose p + p { margin-top: 1rem; }
+        .hyps { display: flex; flex-direction: column; gap: 2px; }
+        .hyp {
+            display: grid; grid-template-columns: 3.25rem minmax(0, 1fr); gap: 1.25rem;
+            background: var(--bg-card); padding: 1.6rem 1.75rem;
+            border-left: 2px solid var(--gold);
+        }
+        .hyp-tag { font-family: 'Poppins', sans-serif; font-size: 1.37rem; line-height: 1; color: var(--gold); padding-top: 0.2rem; font-weight: 600; }
+        .hyp p { color: var(--text-primary); font-size: 0.98rem; }
+        .hyp small { display: block; font-size: 0.8rem; color: var(--text-dim); margin-top: 0.5rem; }
+
+        /* ── PROCESS ── */
+        .steps {
+            display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+            border-top: 1px solid var(--border-strong);
+        }
+        .step { padding: 1.5rem 1.5rem 0 0; position: relative; }
+        .step::before {
+            content: ''; position: absolute; top: -4px; left: 0;
+            width: 7px; height: 7px; background: var(--gold);
+        }
+        .step-no { font-family: 'Poppins', sans-serif; font-size: 1.87rem; line-height: 1; color: var(--gold); font-weight: 600; }
+        .step h3 { font-size: calc(1.45rem * var(--display-scale) + 0.14rem); margin: 0.5rem 0 0.6rem; color: var(--text-primary); }
+        .step p { font-size: 0.88rem; color: var(--text-secondary); line-height: 1.6; }
+        html[data-lang="th"] .step p { line-height: 1.75; }
+        .step .out { margin-top: 0.9rem; padding-top: 0.9rem; border-top: 1px solid var(--border); color: var(--text-primary); }
+        .step .out b { display: block; font-size: var(--label-size); letter-spacing: var(--label-tracking); text-transform: uppercase; color: var(--text-dim); font-weight: 600; margin-bottom: 0.2rem; }
+        .step a { color: var(--gold); text-decoration: none; border-bottom: 1px solid var(--border-strong); }
+        .role-note { margin-top: 3.5rem; max-width: 70ch; color: var(--text-secondary); border-left: 2px solid var(--border-strong); padding-left: 1.25rem; }
+
+        /* ── COMPETITOR TABLE ── */
+        .table-scroll { overflow-x: auto; }
+        .cmp { width: 100%; min-width: 880px; border-collapse: collapse; font-size: 0.88rem; }
+        .cmp th {
+            text-align: left; vertical-align: bottom;
+            font-size: var(--label-size); font-weight: 600;
+            letter-spacing: var(--label-tracking); text-transform: uppercase;
+            color: var(--text-dim);
+            padding: 0 1.25rem 0.8rem 0; border-bottom: 1px solid var(--border-strong);
+        }
+        .cmp td { vertical-align: top; padding: 1.25rem 1.25rem 1.25rem 0; border-bottom: 1px solid var(--border); color: var(--text-secondary); line-height: 1.6; }
+        html[data-lang="th"] .cmp td { line-height: 1.75; }
+        .cmp td:first-child { color: var(--text-primary); font-weight: 600; white-space: nowrap; }
+        .cmp col.c-brand { width: 15%; } .cmp col.c-cat { width: 15%; } .cmp col.c-tone { width: 24%; }
+        .cat { display: flex; align-items: center; gap: 0.7rem; }
+        .cat b { font-family: 'Poppins', sans-serif; font-weight: 600; font-size: 1.08rem; line-height: 1; color: var(--text-primary); width: 1.6rem; }
+        .cat i { display: block; height: 8px; background: var(--gold); border-radius: 0 2px 2px 0; }
+        .table-note { font-size: 0.88rem; color: var(--text-secondary); max-width: 74ch; margin-top: 1.5rem; }
+
+        .takeaways { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; margin-top: 1.5rem; }
+        .takeaways li { background: var(--bg-card); padding: 1.6rem 1.75rem; border-top: 2px solid var(--gold); }
+        .takeaways h4 { font-size: calc(1.3rem * var(--display-scale) + 0.16rem); margin-bottom: 0.5rem; color: var(--text-primary); }
+        .takeaways p { font-size: 0.88rem; color: var(--text-secondary); line-height: 1.6; }
+        html[data-lang="th"] .takeaways p { line-height: 1.75; }
+
+        /* ── INTERVIEW SEGMENTS ── */
+        .segments { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; }
+        .segment { background: var(--bg-card); padding: 1.5rem 1.75rem; }
+        .segment h4 { font-size: calc(1.3rem * var(--display-scale) + 0.16rem); color: var(--text-primary); }
+        .segment p { font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.15rem; }
+        .dots { display: flex; gap: 6px; margin-top: 1rem; }
+        .dots i { width: 12px; height: 12px; border-radius: 50%; background: var(--gold); }
+        .dots i.off { background: transparent; border: 1px solid var(--border-strong); }
+        .fine { font-size: 0.82rem; color: var(--text-dim); margin-top: 1rem; max-width: 74ch; }
+
+        /* ── PERSONAS ── */
+        .personas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; }
+        .persona { background: var(--bg-card); padding: 2.25rem; }
+        .persona-top { display: flex; gap: 1.25rem; align-items: center; }
+        .avatar {
+            flex: none; width: 64px; height: 64px; border-radius: 50%;
+            border: 1px solid var(--border-strong);
+            display: flex; align-items: center; justify-content: center;
+            font-family: 'Poppins', sans-serif; font-size: 1.22rem; color: var(--gold);
+            font-weight: 600;
+        }
+        .persona h4 { font-size: calc(1.9rem * var(--display-scale) + 0.1rem); color: var(--text-primary); }
+        .persona-type { font-size: 0.85rem; color: var(--gold); }
+        .persona-meta { font-size: 0.82rem; color: var(--text-dim); margin-top: 0.1rem; }
+        .persona blockquote {
+            font-size: 1.2rem; line-height: 1.45; color: var(--text-primary);
+            margin: 1.6rem 0 1.1rem; padding-left: 1.1rem; border-left: 2px solid var(--gold);
+        }
+        html[data-lang="th"] .persona blockquote { line-height: 1.6; }
+        .persona-bg { font-size: 0.9rem; color: var(--text-secondary); }
+        .persona-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.75rem; margin-top: 1.75rem; }
+        .persona-foot { margin-top: 1.75rem; padding-top: 1.5rem; border-top: 1px solid var(--border); display: grid; gap: 1.1rem; }
+        .follows { font-size: 0.85rem; color: var(--text-secondary); line-height: 1.6; }
+        .follows b { color: var(--text-primary); font-weight: 600; }
+
+        /* ── JOURNEY ── */
+        .tabs { display: flex; flex-wrap: wrap; gap: 0; border-bottom: 1px solid var(--border-strong); }
+        .tabs button {
+            font-family: var(--font-body); font-size: 0.9rem; font-weight: 600;
+            color: var(--text-secondary); background: transparent;
+            border: none; border-bottom: 2px solid transparent; margin-bottom: -1px;
+            padding: 0.8rem 1.5rem 0.8rem 0; margin-right: 1.5rem; cursor: pointer;
+            transition: color 0.2s;
+        }
+        .tabs button:hover { color: var(--text-primary); }
+        .tabs button[aria-selected="true"] { color: var(--gold); border-bottom-color: var(--gold); }
+        html:not(.js) .tabs { display: none; }
+        html.js .journey[hidden] { display: none; }
+        .journey { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; margin-top: 1.5rem; }
+        .journey-title { display: none; grid-column: 1 / -1; color: var(--gold); font-size: 0.95rem; font-weight: 600; margin-top: 1.5rem; }
+        html:not(.js) .journey-title { display: block; }
+        .period { background: var(--bg-card); padding: 1.5rem; display: flex; flex-direction: column; }
+        .period > h4 { font-size: calc(1.5rem * var(--display-scale) + 0.14rem); color: var(--gold); padding-bottom: 0.8rem; border-bottom: 1px solid var(--border); }
+        .moment { padding: 1.1rem 0; }
+        .moment + .moment { border-top: 1px dashed var(--border); }
+        .moment h5 { font-family: var(--font-body); font-size: 0.92rem; font-weight: 600; color: var(--text-primary); margin-bottom: 0.35rem; }
+        .moment p { font-size: 0.85rem; color: var(--text-secondary); line-height: 1.6; }
+        html[data-lang="th"] .moment p { line-height: 1.75; }
+        .moment .chips { margin-top: 0.7rem; }
+        .goal { margin-top: auto; padding-top: 1rem; border-top: 1px solid var(--border); }
+        .goal .dash-list li { font-size: 0.85rem; color: var(--text-primary); }
+
+        /* ── DECISION FLOWS ── */
+        .flows { display: flex; flex-direction: column; gap: 2px; }
+        .flow { background: var(--bg-card); padding: 1.6rem 1.75rem; display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 2rem; }
+        .flow h4 { font-size: calc(1.5rem * var(--display-scale) + 0.14rem); color: var(--text-primary); margin-bottom: 0.5rem; }
+        .flow-meta { font-size: 0.83rem; color: var(--text-secondary); line-height: 1.6; }
+        .flow-meta b { color: var(--text-dim); font-weight: 600; }
+        .flow ol { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 2.25rem; }
+        .flow ol li { position: relative; font-size: 0.86rem; color: var(--text-secondary); line-height: 1.6; padding-top: 0.9rem; border-top: 1px solid var(--border-strong); }
+        html[data-lang="th"] .flow ol li { line-height: 1.75; }
+        .flow ol li b { display: block; color: var(--gold); font-weight: 600; font-size: 0.82rem; margin-bottom: 0.25rem; }
+        .flow ol li + li::before {
+            content: ''; position: absolute; top: -5px; left: -1.45rem;
+            width: 8px; height: 8px; border-top: 1px solid var(--gold); border-right: 1px solid var(--gold);
+            transform: rotate(45deg);
+        }
+
+        /* ── FINDINGS ── */
+        .findings { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 4rem; counter-reset: f; }
+        .findings li {
+            counter-increment: f; position: relative;
+            padding: 1.4rem 0 1.4rem 3rem; border-top: 1px solid var(--border);
+            color: var(--text-secondary); font-size: 0.95rem;
+        }
+        .findings li::before {
+            content: counter(f); position: absolute; left: 0; top: 1.25rem;
+            font-family: 'Poppins', sans-serif; font-size: 1.22rem; line-height: 1; color: var(--gold);
+            font-weight: 600;
+        }
+
+        /* ── SURVEY CHARTS ── */
+        .keyfacts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; margin-bottom: 2px; }
+        .keyfact { background: var(--bg-card); padding: 1.5rem 1.75rem; display: flex; align-items: baseline; gap: 1rem; }
+        .keyfact b { font-family: 'Poppins', sans-serif; font-weight: 600; font-size: 1.87rem; line-height: 1; color: var(--text-primary); }
+        .keyfact span { font-size: 0.88rem; color: var(--text-secondary); line-height: 1.5; }
+        .charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; }
+        .chart { background: var(--bg-card); padding: 2rem 2rem 1.75rem; }
+        .chart h4 { font-size: calc(1.45rem * var(--display-scale) + 0.14rem); color: var(--text-primary); }
+        .chart-sub { font-size: 0.8rem; color: var(--text-dim); margin: 0.2rem 0 1.4rem; }
+        .bars { display: flex; flex-direction: column; gap: 0.7rem; }
+        .bars li { display: grid; grid-template-columns: minmax(0, 12.5rem) minmax(0, 1fr) 3.4rem; align-items: center; gap: 0.9rem; }
+        .bars .n { font-size: 0.85rem; color: var(--text-secondary); line-height: 1.35; }
+        html[data-lang="th"] .bars .n { line-height: 1.5; }
+        .bars .t { display: block; height: 10px; border-left: 1px solid var(--border-strong); }
+        .bars .f { display: block; height: 100%; background: var(--gold); border-radius: 0 3px 3px 0; }
+        .bars .v { font-size: 0.85rem; font-weight: 600; color: var(--text-primary); text-align: right; font-variant-numeric: tabular-nums; }
+        .bars li:hover .f { background: var(--gold-light); }
+        .bars li:hover .n { color: var(--text-primary); }
+
+        /* ── DIRECTION ── */
+        .pairs { border-top: 1px solid var(--border-strong); }
+        .pair { display: grid; grid-template-columns: minmax(0, 1fr) 2.5rem minmax(0, 1fr); gap: 1.5rem; padding: 1.75rem 0; border-bottom: 1px solid var(--border); align-items: start; }
+        .pair-head { padding: 0 0 0.8rem; border-bottom: 1px solid var(--border-strong); }
+        .pair-head div { font-size: var(--label-size); font-weight: 600; letter-spacing: var(--label-tracking); text-transform: uppercase; color: var(--text-dim); }
+        .pair .ev { font-size: 0.92rem; color: var(--text-secondary); }
+        .pair .ev small { display: block; font-size: 0.78rem; color: var(--text-dim); margin-top: 0.4rem; }
+        .pair .arrow { color: var(--gold); padding-top: 0.2rem; font-size: 0.85rem; }
+        .pair .dir h4 { font-size: calc(1.5rem * var(--display-scale) + 0.14rem); color: var(--text-primary); margin-bottom: 0.35rem; }
+        .pair .dir p { font-size: 0.92rem; color: var(--text-secondary); }
+        .handoff { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 4.5rem; margin-top: 4.5rem; }
+        .handoff h3:not(.small-head) { font-size: calc(1.7rem * var(--display-scale) + 0.12rem); margin-bottom: 0.8rem; }
+
+        /* ── LEARNINGS ── */
+        .learn { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 4.5rem; }
+        .learn h3 { font-size: calc(1.7rem * var(--display-scale) + 0.12rem); margin-bottom: 1.25rem; }
+        .lessons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; }
+        .lessons li { background: var(--bg-card); padding: 1.4rem 1.6rem; }
+        .lessons h4 { font-family: var(--font-body); font-size: 0.98rem; font-weight: 600; letter-spacing: 0; line-height: 1.45; color: var(--text-primary); margin-bottom: 0.3rem; }
+        .lessons p { font-size: 0.87rem; color: var(--text-secondary); line-height: 1.6; }
+        html[data-lang="th"] .lessons p { line-height: 1.75; }
+        .closing {
+            margin-top: 4.5rem; padding: 2.5rem 0 0; border-top: 1px solid var(--border-strong);
+            font-family: var(--font-display); font-weight: 500;
+            font-size: calc(clamp(1.7rem, 3.2vw, 2.7rem) * var(--display-scale) + 0.1rem);
+            letter-spacing: var(--display-tracking);
+            line-height: 1.15; color: var(--text-primary); max-width: 30ch;
+        }
+        html[data-lang="th"] .closing { line-height: 1.45; font-weight: 500; max-width: 36ch; }
+
+        .cta-row { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 2.75rem; }
+        .btn-primary, .btn-outline {
+            display: inline-flex; align-items: center; gap: 0.6rem;
+            padding: 0.9rem 1.75rem;
+            font-family: var(--font-body); font-size: 0.82rem; font-weight: 700;
+            letter-spacing: 0.12em; text-transform: uppercase; text-decoration: none;
+            transition: box-shadow 0.3s ease, transform 0.2s ease, background 0.3s ease, border-color 0.3s ease;
+        }
+        html[data-lang="th"] .btn-primary, html[data-lang="th"] .btn-outline { letter-spacing: 0.02em; font-size: 0.92rem; font-weight: 600; }
+        .btn-primary { background: var(--gold); color: var(--bg-deep); }
+        .btn-primary:hover { opacity: 0.85; }
+        .btn-outline { color: var(--gold); border: 1px solid var(--border-strong); }
+        .btn-outline:hover { background: rgba(0,0,0,0.08); border-color: var(--gold); }
+
+        /* ── FOOTER (same as index.html) ── */
+        footer { background: var(--bg-deep); border-top: 1px solid var(--border); }
+        .footer-container { max-width: 1280px; margin: 0 auto; padding: 5rem 2rem 0; }
+        .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 4rem; padding-bottom: 3rem; border-bottom: 1px solid var(--border); }
+        .footer-brand h3 { font-family: 'Poppins', sans-serif; font-weight: 600; font-size: 1.15rem; letter-spacing: -0.01em; line-height: 1.2; color: var(--gold); margin-bottom: 1rem; }
+        .footer-brand p { font-size: 0.9rem; color: var(--text-secondary); line-height: 1.75; font-style: italic; max-width: 340px; }
+        html[data-lang="th"] .footer-brand p { font-style: normal; }
+        .footer-col h4 { font-family: var(--font-body); font-size: var(--label-size); font-weight: 600; letter-spacing: var(--label-tracking); text-transform: uppercase; color: var(--text-dim); margin-bottom: 1.5rem; line-height: 1.5; }
+        .footer-links { display: flex; flex-direction: column; gap: 0.75rem; }
+        .footer-links a { display: flex; align-items: center; gap: 0.6rem; font-size: 0.87rem; color: var(--text-secondary); text-decoration: none; transition: color 0.2s; }
+        .footer-links a:hover { color: var(--gold); }
+        .footer-links i { color: var(--gold-dim); font-size: 0.85rem; }
+        .footer-socials { display: flex; gap: 1rem; }
+        .social-icon { width: 40px; height: 40px; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; color: var(--text-secondary); text-decoration: none; font-size: 16px; transition: border-color 0.2s, color 0.2s; }
+        .social-icon:hover { border-color: var(--gold); color: var(--gold); }
+        .footer-bottom { padding: 1.5rem 0; display: flex; justify-content: space-between; align-items: center; }
+        .footer-bottom p { font-size: 0.78rem; color: var(--text-dim); letter-spacing: 0.06em; }
+
+
+        /* ── DESIGN THINKING ADDITIONS ── */
+        .step-sub { font-size: 0.82rem; color: var(--gold); margin: -0.35rem 0 0.6rem; }
+        .step.is-next::before { background: var(--bg-deep); border: 1px solid var(--gold); }
+        .step.is-next .step-no { color: var(--gold-dim); }
+        .dt-legend { display: flex; flex-wrap: wrap; gap: 0.5rem 1.75rem; margin-top: 2.25rem; font-size: 0.82rem; color: var(--text-dim); }
+        .dt-legend span { display: inline-flex; align-items: center; gap: 0.55rem; }
+        .dt-legend i { width: 7px; height: 7px; background: var(--gold); display: inline-block; }
+        .dt-legend i.next { background: transparent; border: 1px solid var(--gold); }
+        .sub.first { margin-top: 0; }
+
+        .insight-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 4rem; }
+        .insight-groups .findings { grid-template-columns: 1fr; margin-top: 0.75rem; }
+        .insight-groups .small-head { margin-top: 1.5rem; }
+
+        .hmw .hyp { grid-template-columns: 4.6rem minmax(0, 1fr); align-items: start; }
+        .hmw .hyp-tag { font-size: 1.35rem; padding-top: 0.15rem; white-space: nowrap; }
+        .hmw .hyp p { font-size: 1.02rem; }
+        .hmw-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; }
+        .hmw-grid .hyp:last-child:nth-child(odd) { grid-column: 1 / -1; }
+
+        .hmw-ref { display: inline-block; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.1em; color: var(--gold); border: 1px solid var(--border-strong); padding: 0 0.45rem; margin-bottom: 0.5rem; }
+
+        .proto { display: grid; grid-template-columns: minmax(0, 1fr) 300px minmax(0, 1fr); gap: 3.5rem; align-items: start; }
+        .proto-phone { position: relative; }
+        .proto-phone img { width: 100%; height: auto; -webkit-mask-image: linear-gradient(to bottom, #000 90%, transparent 100%); mask-image: linear-gradient(to bottom, #000 90%, transparent 100%); }
+        .pin {
+            position: absolute; right: -14px; transform: translateY(-50%);
+            width: 28px; height: 28px; border-radius: 50%;
+            background: var(--gold); color: var(--bg-deep);
+            font-family: 'Poppins', sans-serif; font-size: 0.76rem; line-height: 28px; text-align: center;
+            box-shadow: 0 0 0 4px var(--bg-deep);
+            font-weight: 600;
+        }
+        .pins { counter-reset: pin; display: flex; flex-direction: column; }
+        .pins li { counter-increment: pin; position: relative; padding: 1.2rem 0 1.2rem 2.75rem; border-top: 1px solid var(--border); }
+        .pins li:last-child { border-bottom: 1px solid var(--border); }
+        .pins li::before {
+            content: counter(pin); position: absolute; left: 0; top: 1.2rem;
+            width: 28px; height: 28px; border-radius: 50%; background: var(--gold); color: var(--bg-deep);
+            font-family: 'Poppins', sans-serif; font-size: 0.76rem; line-height: 28px; text-align: center;
+            font-weight: 600;
+        }
+        .pins p { font-size: 0.9rem; color: var(--text-secondary); line-height: 1.6; }
+        html[data-lang="th"] .pins p { line-height: 1.75; }
+        .pins p b { color: var(--text-primary); font-weight: 600; }
+        .pins small { display: block; margin-top: 0.35rem; font-size: 0.78rem; color: var(--gold); }
+
+        .tag { display: inline-block; font-family: 'Poppins', sans-serif; font-size: 0.76rem; letter-spacing: -0.01em; color: var(--gold); margin-bottom: 0.4rem; font-weight: 600; }
+        .next-note { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.82rem; color: var(--text-dim); border: 1px dashed var(--border-strong); padding: 0.35rem 0.8rem; margin-top: 1.25rem; }
+
+        @media (max-width: 1100px) {
+            .proto { grid-template-columns: minmax(0, 1fr) 260px; }
+            .proto > :first-child { grid-column: 1 / -1; }
+        }
+        @media (max-width: 900px) {
+            .insight-groups, .hmw-grid { grid-template-columns: 1fr; }
+            .proto { grid-template-columns: 1fr; gap: 2.5rem; }
+            .proto-phone { max-width: 250px; margin: 0 auto; }
+        }
+        @media (max-width: 640px) {
+            .hmw .hyp { grid-template-columns: 1fr; }
+        }
+
+        /* ── HERO LOAD (the page's one orchestrated motion) ── */
+        @media (prefers-reduced-motion: no-preference) {
+            html.js .hero-text > *, html.js .phone { animation: rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) both; }
+            html.js .hero-text > :nth-child(2) { animation-delay: 0.05s; }
+            html.js .hero-text > :nth-child(3) { animation-delay: 0.1s; }
+            html.js .hero-text > :nth-child(4) { animation-delay: 0.18s; }
+            html.js .hero-text > :nth-child(5) { animation-delay: 0.26s; }
+            html.js .phone { animation-delay: 0.3s; }
+            @keyframes rise { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
+        }
+        @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+        /* ── RESPONSIVE ── */
+        @media (max-width: 1100px) {
+            .nav-links { display: none; }
+            #menu-toggle { display: flex; align-items: center; justify-content: center; }
+            .nav-right { gap: 0.75rem; }
+            .steps { grid-template-columns: 1fr; border-top: none; border-left: 1px solid var(--border-strong); }
+            .step { padding: 0 0 2.25rem 1.75rem; display: grid; grid-template-columns: 3.5rem minmax(0, 1fr); column-gap: 1rem; }
+            .step:last-child { padding-bottom: 0; }
+            .step::before { top: 0.6rem; left: -4px; }
+            .step-no { grid-row: 1 / span 3; }
+            .step h3 { margin-top: 0.2rem; }
+            .step h3, .step p { grid-column: 2; }
+            .journey { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .flow { grid-template-columns: 1fr; gap: 1.25rem; }
+            .takeaways, .segments, .keyfacts { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 900px) {
+            .wrap { padding: 4.5rem 1.25rem; }
+            .nav-container { padding: 0 1.25rem; }
+            #mobile-nav { padding: 0.5rem 1.25rem 1rem; }
+            .hero-grid { grid-template-columns: 1fr; gap: 0; padding: 2.25rem 1.25rem 0; }
+            .hero-text { padding-bottom: 2.5rem; }
+            .back-link { margin-bottom: 2.25rem; }
+            .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .facts > div { padding-bottom: 0.4rem; }
+            .phone { max-width: 250px; margin: 0 auto; }
+            .split, .handoff, .learn { grid-template-columns: 1fr; gap: 2.5rem; }
+            .personas, .charts, .findings, .lessons { grid-template-columns: 1fr; }
+            .persona { padding: 1.75rem 1.5rem; }
+            .pair { grid-template-columns: 1fr; gap: 0.6rem; }
+            .pair .arrow { transform: rotate(90deg); width: 1rem; padding: 0; }
+            .pair-head { display: none; }
+            .footer-container { padding: 4rem 1.25rem 0; }
+            .footer-grid { grid-template-columns: 1fr; gap: 2.5rem; }
+            .footer-bottom { flex-direction: column; gap: 0.5rem; text-align: center; }
+            .scrollToTop { right: 1.25rem; bottom: 1.25rem; }
+        }
+        @media (max-width: 640px) {
+            .journey, .persona-cols { grid-template-columns: 1fr; }
+            .flow ol { grid-auto-flow: row; gap: 1rem; }
+            .flow ol li + li::before { display: none; }
+            .bars li { grid-template-columns: minmax(0, 1fr) 3.4rem; row-gap: 0.25rem; }
+            .bars .n { grid-column: 1 / -1; }
+            .chart { padding: 1.5rem 1.25rem; }
+            .hyp { grid-template-columns: 1fr; gap: 0.5rem; padding: 1.4rem 1.25rem; }
+            .tabs button { margin-right: 0.75rem; padding-right: 0.75rem; }
+        }
+
+        /* ── AD VIEWABILITY ADDITIONS ── */
+        .hero-results { align-self: center; display: grid; gap: 2px; margin-bottom: 4.5rem; }
+        .hero-results div { background: var(--bg-card); padding: 1.75rem 2rem; }
+        .hero-results b { display: block; font-size: 3rem; font-weight: 600; line-height: 1; letter-spacing: -0.02em; color: var(--text-primary); }
+        .hero-results span { display: block; margin-top: 0.6rem; font-size: 0.88rem; color: var(--text-secondary); line-height: 1.5; }
+        .causes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; }
+        .causes .hyp { grid-template-columns: 2.5rem minmax(0, 1fr); }
+        .objectives { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 4rem; }
+        .shots { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1.5rem; align-items: start; margin-top: 1.5rem; }
+        .shots img { width: 100%; height: auto; border: 1px solid var(--border); }
+        .shots figcaption { font-size: 0.82rem; color: var(--text-secondary); margin-top: 0.6rem; line-height: 1.5; }
+        .shots figcaption b { display: block; color: var(--text-primary); font-weight: 600; }
+        .shots .good figcaption b::after { content: ' ↑'; }
+        .shots .poor figcaption b::after { content: ' ↓'; }
+        .bars .f.hi { background: var(--text-dim); }
+        .prio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; }
+        .prio .hyp { grid-template-columns: 2.75rem minmax(0, 1fr); }
+        .sprint { min-width: 640px; }
+        .sprint th:not(:first-child), .sprint td:not(:first-child) { text-align: center; padding-right: 0.5rem; }
+        .sprint td.on::after { content: ''; display: block; height: 8px; background: var(--gold); margin: 0.45rem 0.25rem 0; }
+        .cmp td ul.dash-list li { font-size: 0.86rem; }
+        .charts > .chart { min-width: 0; }
+        .steps.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+        .keyfacts.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        @media (max-width: 1100px) {
+            .shots { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+            .prio { grid-template-columns: 1fr; }
+            .steps.four, .keyfacts.two { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 900px) {
+            .hero-results { margin-bottom: 2.5rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .causes, .objectives { grid-template-columns: 1fr; }
+            .shots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        @media (max-width: 640px) {
+            .hero-results { grid-template-columns: 1fr; }
+            .hero-results b { font-size: 2.4rem; }
+        }
+    </style>
+</head>
+<body id="top">
+
+    <a class="scrollToTop" href="#top" data-i18n-attr="aria-label" data-en="Scroll to top" data-th="กลับขึ้นด้านบน" aria-label="Scroll to top">
+        <i class="fa fa-angle-up" aria-hidden="true"></i>
+    </a>
+
+    <!-- HEADER -->
+    <header class="site-header">
+        <div class="nav-container">
+            <a href="index.html" class="nav-brand" data-i18n-attr="aria-label" data-en="Khanadech Khongsombhatt, home" data-th="Khanadech Khongsombhatt หน้าแรก" aria-label="Khanadech Khongsombhatt, home">KK</a>
+
+            <div class="nav-right">
+                <nav data-i18n-attr="aria-label" data-en="Sections of this case study" data-th="หัวข้อในกรณีศึกษานี้" aria-label="Sections of this case study">
+                    <ul class="nav-links">
+                        <li><a href="#problem"><span lang="en">Problem</span><span lang="th">ปัญหา</span></a></li>
+                        <li><a href="#process"><span lang="en">Process</span><span lang="th">กระบวนการ</span></a></li>
+                        <li><a href="#discover"><span lang="en">Discover</span><span lang="th">สำรวจข้อมูล</span></a></li>
+                        <li><a href="#define"><span lang="en">Define</span><span lang="th">สรุปปัญหา</span></a></li>
+                        <li><a href="#prioritise"><span lang="en">Prioritise</span><span lang="th">จัดลำดับ</span></a></li>
+                        <li><a href="#plan"><span lang="en">Plan</span><span lang="th">แผนงาน</span></a></li>
+                        <li><a href="#results"><span lang="en">Results</span><span lang="th">ผลลัพธ์</span></a></li>
+                    </ul>
+                </nav>
+                <div class="lang-switch" role="group" aria-label="Language / ภาษา">
+                    <button type="button" data-set-lang="th" aria-pressed="false" aria-label="ภาษาไทย">TH</button>
+                    <button type="button" data-set-lang="en" aria-pressed="true" aria-label="English">EN</button>
+                </div>
+                <button id="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav" data-i18n-attr="aria-label" data-en="Open menu" data-th="เปิดเมนู" aria-label="Open menu">
+                    <i class="fa fa-bars" aria-hidden="true"></i>
+                </button>
+            </div>
+
+            <div id="mobile-nav">
+                <ul>
+                    <li><a href="#problem"><span lang="en">Problem</span><span lang="th">ปัญหา</span></a></li>
+                    <li><a href="#process"><span lang="en">Process</span><span lang="th">กระบวนการ</span></a></li>
+                    <li><a href="#discover"><span lang="en">Discover</span><span lang="th">สำรวจข้อมูล</span></a></li>
+                    <li><a href="#define"><span lang="en">Define</span><span lang="th">สรุปปัญหา</span></a></li>
+                    <li><a href="#prioritise"><span lang="en">Prioritise</span><span lang="th">จัดลำดับ</span></a></li>
+                    <li><a href="#plan"><span lang="en">Plan</span><span lang="th">แผนงาน</span></a></li>
+                    <li><a href="#results"><span lang="en">Results</span><span lang="th">ผลลัพธ์</span></a></li>
+                    <li><a href="index.html#mu-portfolio"><span lang="en">Back to Key Initiatives</span><span lang="th">กลับไปหน้า Key Initiatives</span></a></li>
+                </ul>
+            </div>
+        </div>
+    </header>
+
+    <main>
+
+        <!-- HERO -->
+        <section class="case-hero">
+            <div class="hero-grid">
+                <div class="hero-text">
+                    <a href="index.html#mu-portfolio" class="back-link">
+                        <i class="fas fa-arrow-left" aria-hidden="true" style="font-size:11px;"></i>
+                        <span lang="en">Key Initiatives</span><span lang="th">กลับไปหน้า Key Initiatives</span>
+                    </a>
+                    <p class="hero-kicker"><span lang="en">UX and data case study, Thairath Online</span><span lang="th">กรณีศึกษา UX และข้อมูล จากไทยรัฐออนไลน์</span></p>
+                    <h1 class="hero-title">Ad Viewability</h1>
+                    <p class="hero-lede">
+                        <span lang="en">Ads that load where nobody looks earn less. This project read a year of ad-server data, picked the pages where a fix would pay most, then studied how people read those pages before redesigning where ads sit and when they load.</span><span lang="th">โฆษณาที่แสดงในจุดที่ไม่มีใครมองเห็นสร้างรายได้น้อยลง โปรเจกต์นี้เริ่มจากอ่านข้อมูล ad server ตลอดทั้งปี เลือกหน้าที่แก้แล้วได้ผลมากที่สุด แล้วศึกษาพฤติกรรมการอ่านของผู้ใช้ในหน้านั้นก่อนออกแบบตำแหน่งและจังหวะการโหลดโฆษณาใหม่</span>
+                    </p>
+                    <dl class="facts">
+                        <div>
+                            <dt><span lang="en">Role</span><span lang="th">บทบาท</span></dt>
+                            <dd><span lang="en">Project Owner and User Experience Designer</span><span lang="th">Project Owner และ User Experience Designer</span></dd>
+                        </div>
+                        <div>
+                            <dt><span lang="en">Timeline</span><span lang="th">ระยะเวลา</span></dt>
+                            <dd><span lang="en">2025, Sprints 3 to 7. Baseline: 2024 data</span><span lang="th">ปี 2025 สปรินต์ที่ 3 ถึง 7 ใช้ข้อมูลปี 2024 เป็นฐาน</span></dd>
+                        </div>
+                        <div>
+                            <dt><span lang="en">Approach</span><span lang="th">แนวทาง</span></dt>
+                            <dd><span lang="en">Data analysis, prioritisation, behaviour study, placement design, Lazy Loading</span><span lang="th">วิเคราะห์ข้อมูล จัดลำดับความสำคัญ ศึกษาพฤติกรรม ออกแบบตำแหน่งโฆษณา และ Lazy Loading</span></dd>
+                        </div>
+                        <div>
+                            <dt><span lang="en">Tools</span><span lang="th">เครื่องมือ</span></dt>
+                            <dd>Google Ad Manager</dd>
+                        </div>
+                    </dl>
+                </div>
+
+                <div class="hero-results">
+                    <div><b>+12%</b><span><span lang="en">Active Viewable Impressions</span><span lang="th">Active Viewable Impressions</span></span></div>
+                    <div><b>+8%</b><span><span lang="en">Viewable ad revenue, above Google Ad Manager benchmarks</span><span lang="th">รายได้จากโฆษณาที่ถูกมองเห็น สูงกว่าเกณฑ์อ้างอิงของ Google Ad Manager</span></span></div>
+                </div>
+            </div>
+        </section>
+
+        <div class="gold-divider"></div>
+
+        <!-- PROBLEM -->
+        <section id="problem" class="band-dark">
+            <div class="wrap">
+                <div class="split">
+                    <div>
+                        <span class="label"><span lang="en">Starting point</span><span lang="th">จุดเริ่มต้น</span></span>
+                        <h2 class="title"><span lang="en">Ads that load are not ads that are seen</span><span lang="th">โฆษณาที่โหลดขึ้นมา ไม่ได้แปลว่ามีคนเห็น</span></h2>
+                        <div class="prose" style="margin-top:1.5rem;">
+                            <p><span lang="en">Advertisers check a site&#39;s viewability score before they buy its ad inventory. When viewability is low, CPM (cost per thousand impressions) drops and inventory sells below standard price.</span><span lang="th">ผู้ลงโฆษณาดู Viewability Score ก่อนตัดสินใจซื้อพื้นที่โฆษณาของแต่ละเว็บไซต์ ถ้า viewability ต่ำ CPM (ราคาต่อพันการแสดงผล) จะลดลง และพื้นที่โฆษณาถูกขายในราคาต่ำกว่ามาตรฐาน</span></p>
+                            <p><span lang="en">On Thairath Online, placements such as post-article, rectangle and bottom were rarely in view. That meant lower CTR, less revenue per unit of space and fewer chances to sell.</span><span lang="th">บนไทยรัฐออนไลน์ ตำแหน่งอย่าง post article, rectangle และ bottom แทบไม่อยู่ในสายตาผู้ใช้ ส่งผลให้ CTR ลดลง รายได้ต่อพื้นที่ลดลง และโอกาสในการขายโฆษณาถูกจำกัด</span></p>
+                            <p><span lang="en">The brief: raise viewability <strong>without hurting the reading experience</strong>.</span><span lang="th">โจทย์คือเพิ่ม viewability <strong>โดยไม่ทำให้ประสบการณ์การอ่านแย่ลง</strong></span></p>
+                        </div>
+                    </div>
+                    <div>
+                        <h3 class="small-head" style="margin-bottom:1rem;"><span lang="en">Four causes we set out to test</span><span lang="th">สาเหตุหลัก 4 ข้อที่ต้องพิสูจน์</span></h3>
+                        <div class="hyps">
+                            <div class="hyp"><span class="hyp-tag" aria-hidden="true">1</span><div><p><span lang="en"><b>Placement.</b> Ads sit at the very bottom of the page, or where readers scroll past quickly.</span><span lang="th"><b>ตำแหน่งไม่เหมาะสม</b> โฆษณาอยู่ล่างสุดของหน้า หรืออยู่ในจุดที่ผู้ใช้เลื่อนผ่านอย่างรวดเร็ว</span></p></div></div>
+                            <div class="hyp"><span class="hyp-tag" aria-hidden="true">2</span><div><p><span lang="en"><b>Loading.</b> Ads load too slowly to show in time, or refresh too often.</span><span lang="th"><b>การโหลดโฆษณา</b> โหลดช้าจนแสดงผลไม่ทัน หรือ refresh บ่อยเกินไป</span></p></div></div>
+                            <div class="hyp"><span class="hyp-tag" aria-hidden="true">3</span><div><p><span lang="en"><b>Behaviour.</b> People read Sport, Horoscope and Belief pages in different ways.</span><span lang="th"><b>พฤติกรรมผู้ใช้</b> คนอ่านหน้า Sport, Horoscope และ Belief แตกต่างกัน</span></p></div></div>
+                            <div class="hyp"><span class="hyp-tag" aria-hidden="true">4</span><div><p><span lang="en"><b>UX/UI.</b> Layouts that don&#39;t make room for ads, so ads get ignored or get in the way.</span><span lang="th"><b>UX/UI</b> เลย์เอาต์ไม่ได้เผื่อพื้นที่ให้โฆษณา ทำให้โฆษณาถูกมองข้ามหรือรบกวนการอ่าน</span></p></div></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="objectives" style="margin-top:4.5rem;">
+                    <div>
+                        <h3 class="small-head"><span lang="en">Main objectives</span><span lang="th">เป้าหมายหลัก</span></h3>
+                        <ul class="dash-list">
+                            <li><span lang="en">Raise ad viewability without hurting the user experience.</span><span lang="th">เพิ่ม Ads Viewability โดยไม่กระทบประสบการณ์ผู้ใช้</span></li>
+                            <li><span lang="en">Build the team&#39;s ability to run deeper data analysis.</span><span lang="th">พัฒนาความสามารถของทีมในการวิเคราะห์ข้อมูลเชิงลึกมากขึ้น</span></li>
+                            <li><span lang="en">Understand how people read the news, and use it to place ads that lift both page views and viewability.</span><span lang="th">วิเคราะห์พฤติกรรมการอ่านข่าวเชิงลึก เพื่อนำไปปรับตำแหน่งโฆษณาและเพิ่มทั้ง Pageview และ Viewability</span></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h3 class="small-head"><span lang="en">Secondary objectives</span><span lang="th">เป้าหมายรอง</span></h3>
+                        <ul class="dash-list">
+                            <li><span lang="en">Open new revenue by adding ad positions where the data shows an opportunity.</span><span lang="th">เพิ่มโอกาสสร้างรายได้ด้วยการเพิ่มตำแหน่งโฆษณาตามโอกาสที่ข้อมูลชี้</span></li>
+                            <li><span lang="en">Stop viewability from dropping after each deploy.</span><span lang="th">ลดปัญหา % Viewability ลดลงหลัง deploy</span></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="gold-divider"></div>
+
+        <!-- PROCESS -->
+        <section id="process" class="band-deep">
+            <div class="wrap">
+                <div class="head">
+                    <span class="label"><span lang="en">UX process</span><span lang="th">กระบวนการ UX</span></span>
+                    <h2 class="title"><span lang="en">From ad-server numbers to reader behaviour</span><span lang="th">จากตัวเลขใน ad server สู่พฤติกรรมผู้อ่าน</span></h2>
+                    <p class="lede"><span lang="en">The numbers say where viewability is low. Only the readers can say why. Each stage narrowed the problem before any design work began.</span><span lang="th">ตัวเลขบอกได้ว่า viewability ต่ำตรงไหน แต่ต้องดูผู้อ่านถึงจะรู้ว่าทำไม แต่ละขั้นช่วยให้ปัญหาแคบลงก่อนเริ่มออกแบบ</span></p>
+                </div>
+                <ol class="steps">
+                    <li class="step"><span class="step-no">01</span><h3><span lang="en">Discover</span><span lang="th">สำรวจข้อมูล</span></h3><p><span lang="en">Pulled 2024 viewability by ad position and by content category from Google Ad Manager, month by month.</span><span lang="th">ดึงข้อมูล viewability ปี 2024 รายเดือน แยกตามตำแหน่งโฆษณาและหมวดเนื้อหาจาก Google Ad Manager</span></p><p class="out"><b><span lang="en">Output</span><span lang="th">ผลลัพธ์</span></b><span lang="en">Two heat-map tables of every unit under 50%</span><span lang="th">ตาราง heat map ของทุกตำแหน่งที่ต่ำกว่า 50%</span></p></li>
+                    <li class="step"><span class="step-no">02</span><h3><span lang="en">Define</span><span lang="th">สรุปปัญหา</span></h3><p><span lang="en">Compared the best and worst units to find what separates them: format, position and how the page is read.</span><span lang="th">เทียบตำแหน่งที่ดีที่สุดกับแย่ที่สุด เพื่อหาสิ่งที่ทำให้ต่างกัน ทั้งรูปแบบ ตำแหน่ง และวิธีที่ผู้ใช้อ่านหน้านั้น</span></p><p class="out"><b><span lang="en">Output</span><span lang="th">ผลลัพธ์</span></b><span lang="en">Patterns behind high and low viewability</span><span lang="th">รูปแบบที่ทำให้ viewability สูงและต่ำ</span></p></li>
+                    <li class="step"><span class="step-no">03</span><h3><span lang="en">Prioritise</span><span lang="th">จัดลำดับ</span></h3><p><span lang="en">Ranked sections by page views, viewability gap and growth, so effort went where traffic is highest.</span><span lang="th">จัดลำดับ section ตาม page views ช่องว่างของ viewability และแนวโน้มการเติบโต เพื่อลงแรงในจุดที่ traffic สูงที่สุด</span></p><p class="out"><b><span lang="en">Output</span><span lang="th">ผลลัพธ์</span></b><span lang="en">4 article pages and 4 section pages to fix first</span><span lang="th">หน้า Article 4 หน้าและหน้า Section 4 หน้าที่ต้องแก้ก่อน</span></p></li>
+                    <li class="step"><span class="step-no">04</span><h3><span lang="en">Study and design</span><span lang="th">ศึกษาและออกแบบ</span></h3><p><span lang="en">Studied how people use each priority page, then designed a mechanic to lift viewability on it, including Lazy Loading.</span><span lang="th">ศึกษาพฤติกรรมการใช้งานของแต่ละหน้าที่ต้องแก้ แล้วออกแบบ mechanic เพื่อเพิ่ม viewability รวมถึง Lazy Loading</span></p><p class="out"><b><span lang="en">Output</span><span lang="th">ผลลัพธ์</span></b><span lang="en">One backlog per page, run in sprints</span><span lang="th">Backlog แยกตามหน้า ทำงานเป็นสปรินต์</span></p></li>
+                    <li class="step"><span class="step-no">05</span><h3><span lang="en">Ship and measure</span><span lang="th">ปล่อยและวัดผล</span></h3><p><span lang="en">Released the changes, tracked viewability and revenue against the baseline, and reported back.</span><span lang="th">ปล่อยการเปลี่ยนแปลง ติดตาม viewability และรายได้เทียบกับค่าฐาน แล้วรายงานผล</span></p><p class="out"><b><span lang="en">Output</span><span lang="th">ผลลัพธ์</span></b><span lang="en">+12% viewable impressions, +8% viewable revenue</span><span lang="th">Viewable impressions +12% และรายได้ +8%</span></p></li>
+                </ol>
+
+                <div class="objectives" id="role" style="margin-top:4.5rem;">
+                    <div>
+                        <h3 class="small-head"><span lang="en">My role: Project Owner</span><span lang="th">บทบาท: Project Owner</span></h3>
+                        <ul class="dash-list">
+                            <li><span lang="en"><strong>Made the case.</strong> Wrote the Adview Improvement 2025 proposal: why viewability matters, the problem, and the objectives.</span><span lang="th"><strong>เสนอโปรเจกต์</strong> เขียน proposal Adview Improvement 2025 ทั้งความสำคัญของ viewability ปัญหา และเป้าหมาย</span></li>
+                            <li><span lang="en"><strong>Set the priorities.</strong> Defined the P1–P3 rules and chose the four article pages and four section pages to fix first.</span><span lang="th"><strong>กำหนดลำดับความสำคัญ</strong> วางเกณฑ์ P1–P3 และเลือกหน้า Article 4 หน้า กับหน้า Section 4 หน้าที่ต้องแก้ก่อน</span></li>
+                            <li><span lang="en"><strong>Shaped the backlog.</strong> Turned each priority page into a backlog, gave each one an owner and planned it across Sprints 3 to 7.</span><span lang="th"><strong>วาง backlog</strong> แปลงแต่ละหน้าเป็น backlog มอบหมายผู้รับผิดชอบ และวางแผนตั้งแต่สปรินต์ที่ 3 ถึง 7</span></li>
+                            <li><span lang="en"><strong>Ran delivery.</strong> Led the team through the sprints with Agile, then tracked the results and reported back.</span><span lang="th"><strong>ขับเคลื่อนการส่งมอบ</strong> นำทีมทำงานแบบ Agile ตลอดทุกสปรินต์ ติดตามผล และรายงานผล</span></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h3 class="small-head"><span lang="en">My role: UX Designer</span><span lang="th">บทบาท: UX Designer</span></h3>
+                        <ul class="dash-list">
+                            <li><span lang="en"><strong>Read the data.</strong> Analysed 2024 viewability by ad position, content category and device.</span><span lang="th"><strong>วิเคราะห์ข้อมูล</strong> วิเคราะห์ viewability ปี 2024 แยกตามตำแหน่งโฆษณา หมวดเนื้อหา และอุปกรณ์</span></li>
+                            <li><span lang="en"><strong>Found the patterns.</strong> Compared the best and worst placements to explain why some ads are seen and others are not.</span><span lang="th"><strong>หารูปแบบ</strong> เทียบตำแหน่งที่ดีที่สุดกับแย่ที่สุด เพื่ออธิบายว่าทำไมโฆษณาบางจุดถูกเห็นและบางจุดไม่ถูกเห็น</span></li>
+                            <li><span lang="en"><strong>Designed the fix.</strong> Studied reader behaviour on the priority pages and designed placement and loading changes, including Lazy Loading, that keep reading smooth.</span><span lang="th"><strong>ออกแบบทางแก้</strong> ศึกษาพฤติกรรมผู้อ่านในหน้าที่ต้องแก้ แล้วออกแบบการปรับตำแหน่งและการโหลดโฆษณา รวมถึง Lazy Loading โดยไม่ทำให้การอ่านสะดุด</span></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="gold-divider"></div>
+
+        <!-- DISCOVER -->
+        <section id="discover" class="band-dark">
+            <div class="wrap">
+                <div class="head">
+                    <span class="label"><span lang="en">01 Discover: the data</span><span lang="th">01 สำรวจข้อมูล</span></span>
+                    <h2 class="title"><span lang="en">Where ads go unseen</span><span lang="th">โฆษณาที่ไม่มีใครเห็นอยู่ตรงไหน</span></h2>
+                    <p class="lede"><span lang="en">Average viewability across 2024 for every ad position and content category that stayed under 50%. Monthly figures swung widely: rectangle fell to 3.18% in August 2024.</span><span lang="th">ค่าเฉลี่ย viewability ทั้งปี 2024 ของทุกตำแหน่งโฆษณาและหมวดเนื้อหาที่ต่ำกว่า 50% ตัวเลขรายเดือนผันผวนมาก เช่น rectangle ลดลงเหลือ 3.18% ในเดือนสิงหาคม 2024</span></p>
+                </div>
+
+                <div class="charts">
+                    <div class="chart">
+                        <h4><span lang="en">By ad position</span><span lang="th">แยกตามตำแหน่งโฆษณา</span></h4>
+                        <p class="chart-sub"><span lang="en">Ad unit 3, 2024 average, units under 50%</span><span lang="th">Ad unit 3 ค่าเฉลี่ยปี 2024 เฉพาะตำแหน่งที่ต่ำกว่า 50%</span></p>
+                        <ul class="bars">
+                            <li><span class="n">bottom</span><span class="t"><span class="f" style="width:7.73%"></span></span><span class="v">7.73%</span></li>
+                            <li><span class="n">postarticle</span><span class="t"><span class="f" style="width:25.6%"></span></span><span class="v">25.60%</span></li>
+                            <li><span class="n">headline</span><span class="t"><span class="f" style="width:33.99%"></span></span><span class="v">33.99%</span></li>
+                            <li><span class="n">billboard</span><span class="t"><span class="f" style="width:39.96%"></span></span><span class="v">39.96%</span></li>
+                            <li><span class="n">inarticle4</span><span class="t"><span class="f" style="width:40.0%"></span></span><span class="v">40.00%</span></li>
+                            <li><span class="n">rectangle</span><span class="t"><span class="f" style="width:41.34%"></span></span><span class="v">41.34%</span></li>
+                            <li><span class="n">money_middle</span><span class="t"><span class="f" style="width:41.79%"></span></span><span class="v">41.79%</span></li>
+                            <li><span class="n">leaderboard</span><span class="t"><span class="f" style="width:41.9%"></span></span><span class="v">41.90%</span></li>
+                            <li><span class="n">inarticle3</span><span class="t"><span class="f" style="width:41.93%"></span></span><span class="v">41.93%</span></li>
+                            <li><span class="n">middle</span><span class="t"><span class="f" style="width:43.29%"></span></span><span class="v">43.29%</span></li>
+                            <li><span class="n">tarottower</span><span class="t"><span class="f" style="width:48.08%"></span></span><span class="v">48.08%</span></li>
+                            <li><span class="n">top</span><span class="t"><span class="f" style="width:49.1%"></span></span><span class="v">49.10%</span></li>
+                        </ul>
+                    </div>
+                    <div class="chart">
+                        <h4><span lang="en">By content category</span><span lang="th">แยกตามหมวดเนื้อหา</span></h4>
+                        <p class="chart-sub"><span lang="en">Ad unit 2, 2024 average, the 10 lowest</span><span lang="th">Ad unit 2 ค่าเฉลี่ยปี 2024 หมวดที่ต่ำที่สุด 10 อันดับ</span></p>
+                        <ul class="bars">
+                            <li><span class="n">column</span><span class="t"><span class="f" style="width:36.92%"></span></span><span class="v">36.92%</span></li>
+                            <li><span class="n">podcast</span><span class="t"><span class="f" style="width:37.47%"></span></span><span class="v">37.47%</span></li>
+                            <li><span class="n">experts_pool</span><span class="t"><span class="f" style="width:41.8%"></span></span><span class="v">41.80%</span></li>
+                            <li><span class="n">tv-program</span><span class="t"><span class="f" style="width:42.52%"></span></span><span class="v">42.52%</span></li>
+                            <li><span class="n">statistics</span><span class="t"><span class="f" style="width:43.18%"></span></span><span class="v">43.18%</span></li>
+                            <li><span class="n">investment</span><span class="t"><span class="f" style="width:43.56%"></span></span><span class="v">43.56%</span></li>
+                            <li><span class="n">calendar</span><span class="t"><span class="f" style="width:43.63%"></span></span><span class="v">43.63%</span></li>
+                            <li><span class="n">multimedia</span><span class="t"><span class="f" style="width:43.81%"></span></span><span class="v">43.81%</span></li>
+                            <li><span class="n">sustainability</span><span class="t"><span class="f" style="width:44.12%"></span></span><span class="v">44.12%</span></li>
+                            <li><span class="n">economics</span><span class="t"><span class="f" style="width:45.25%"></span></span><span class="v">45.25%</span></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <h3 class="sub"><span lang="en">Format matters as much as position</span><span lang="th">รูปแบบเนื้อหาสำคัญพอ ๆ กับตำแหน่ง</span></h3>
+                <p class="sub-note"><span lang="en">A report of 74 million ad impressions split by device showed the same story by category: formats watched on one screen score high; long scroll-and-skim pages score low. Smartphones carried 83% of impressions at 50.08% viewability, below desktop (55.86%) and tablet (56.56%).</span><span lang="th">รายงาน ad impressions 74 ล้านครั้งแยกตามอุปกรณ์ยืนยันภาพเดียวกันในระดับหมวด เนื้อหาที่ดูจบในหน้าจอเดียวได้ค่าสูง ส่วนหน้าที่ต้องเลื่อนยาวและอ่านผ่าน ๆ ได้ค่าต่ำ สมาร์ตโฟนมีสัดส่วน 83% ของ impressions แต่ viewability อยู่ที่ 50.08% ต่ำกว่า desktop (55.86%) และ tablet (56.56%)</span></p>
+                <div class="keyfacts">
+                    <div class="keyfact"><b>74.0M</b><span><span lang="en">Ad impressions in the Ad unit 2 report</span><span lang="th">Ad impressions ในรายงาน Ad unit 2</span></span></div>
+                    <div class="keyfact"><b>54.09%</b><span><span lang="en">Average Active View across all devices</span><span lang="th">ค่าเฉลี่ย Active View ทุกอุปกรณ์</span></span></div>
+                    <div class="keyfact"><b>83%</b><span><span lang="en">Of impressions on smartphones, the lowest-scoring device</span><span lang="th">ของ impressions มาจากสมาร์ตโฟน ซึ่งได้ค่าต่ำที่สุด</span></span></div>
+                </div>
+                <div class="charts">
+                    <div class="chart" style="grid-column:1 / -1;">
+                        <h4><span lang="en">Highest and lowest categories</span><span lang="th">หมวดที่สูงและต่ำที่สุด</span></h4>
+                        <p class="chart-sub"><span lang="en">Average Active View %, all devices. Video and app formats lead; scroll-heavy pages trail.</span><span lang="th">ค่าเฉลี่ย Active View % ทุกอุปกรณ์ วิดีโอและแอปนำ ส่วนหน้าที่ต้องเลื่อนเยอะตามหลัง</span></p>
+                        <ul class="bars">
+                            <li><span class="n">app</span><span class="t"><span class="f hi" style="width:89.98%"></span></span><span class="v">89.98%</span></li>
+                            <li><span class="n">shortsvideo</span><span class="t"><span class="f hi" style="width:81.7%"></span></span><span class="v">81.70%</span></li>
+                            <li><span class="n">tv-live</span><span class="t"><span class="f hi" style="width:78.12%"></span></span><span class="v">78.12%</span></li>
+                            <li><span class="n">crime</span><span class="t"><span class="f" style="width:62.58%"></span></span><span class="v">62.58%</span></li>
+                            <li><span class="n">sport</span><span class="t"><span class="f" style="width:60.04%"></span></span><span class="v">60.04%</span></li>
+                            <li><span class="n">horoscope</span><span class="t"><span class="f" style="width:51.06%"></span></span><span class="v">51.06%</span></li>
+                            <li><span class="n">life</span><span class="t"><span class="f" style="width:50.65%"></span></span><span class="v">50.65%</span></li>
+                            <li><span class="n">investment</span><span class="t"><span class="f" style="width:47.42%"></span></span><span class="v">47.42%</span></li>
+                            <li><span class="n">column</span><span class="t"><span class="f" style="width:41.17%"></span></span><span class="v">41.17%</span></li>
+                            <li><span class="n">dream</span><span class="t"><span class="f" style="width:3.56%"></span></span><span class="v">3.56%</span></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="gold-divider"></div>
+
+        <!-- DEFINE -->
+        <section id="define" class="band-deep">
+            <div class="wrap">
+                <div class="head">
+                    <span class="label"><span lang="en">02 Define: what the pages show</span><span lang="th">02 สรุปปัญหาจากหน้าจริง</span></span>
+                    <h2 class="title"><span lang="en">Seen ads share one screen with the content</span><span lang="th">โฆษณาที่ถูกเห็นอยู่ในหน้าจอเดียวกับเนื้อหา</span></h2>
+                    <p class="lede"><span lang="en">Putting the best and worst placements side by side made the pattern visible.</span><span lang="th">เมื่อวางตำแหน่งที่ดีที่สุดกับแย่ที่สุดไว้เทียบกัน รูปแบบก็ชัดขึ้น</span></p>
+                </div>
+
+                <div class="shots">
+                    <figure class="good">
+                        <img src="assets/images/ad-viewability/tv-live.webp" width="318" height="680" loading="lazy" data-i18n-attr="alt" data-en="Thairath TV Live page on a phone, with the live player and a display ad on the same screen." data-th="หน้า Thairath TV Live บนมือถือ มีวิดีโอสดและโฆษณาอยู่ในหน้าจอเดียวกัน" alt="Thairath TV Live page on a phone, with the live player and a display ad on the same screen.">
+                        <figcaption><b>TV-Live 70–84%</b><span lang="en">Ad sits beside the player on one screen.</span><span lang="th">โฆษณาอยู่คู่กับวิดีโอในหน้าจอเดียว</span></figcaption>
+                    </figure>
+                    <figure class="good">
+                        <img src="assets/images/ad-viewability/shorts.webp" width="320" height="680" loading="lazy" data-i18n-attr="alt" data-en="Shorts video page on a phone, with a banner ad under the full-screen video." data-th="หน้า Shorts บนมือถือ มีแบนเนอร์โฆษณาใต้วิดีโอเต็มจอ" alt="Shorts video page on a phone, with a banner ad under the full-screen video.">
+                        <figcaption><b>Shorts 85–90%</b><span lang="en">Full-screen video keeps the ad in view.</span><span lang="th">วิดีโอเต็มจอทำให้โฆษณาอยู่ในสายตาตลอด</span></figcaption>
+                    </figure>
+                    <figure class="poor">
+                        <img src="assets/images/ad-viewability/bottom.webp" width="302" height="240" loading="lazy" data-i18n-attr="alt" data-en="Bottom ad slot, outlined in red, between rows of related stories at the end of a page." data-th="ตำแหน่งโฆษณา Bottom (กรอบแดง) อยู่ระหว่างข่าวที่เกี่ยวข้องท้ายหน้า" alt="Bottom ad slot, outlined in red, between rows of related stories at the end of a page.">
+                        <figcaption><b>Bottom 7.73%</b><span lang="en">At the end of the page, after most readers have left.</span><span lang="th">อยู่ท้ายหน้า หลังผู้อ่านส่วนใหญ่ออกไปแล้ว</span></figcaption>
+                    </figure>
+                    <figure class="poor">
+                        <img src="assets/images/ad-viewability/rectangle.webp" width="320" height="480" loading="lazy" data-i18n-attr="alt" data-en="Rectangle ad slot, outlined in red, below a See more link and above the horoscope widget." data-th="ตำแหน่งโฆษณา Rectangle (กรอบแดง) ใต้ปุ่มดูเพิ่มและเหนือกล่องดวง" alt="Rectangle ad slot, outlined in red, below a See more link and above the horoscope widget.">
+                        <figcaption><b>Rectangle 41.3%</b><span lang="en">Between blocks readers scroll straight past.</span><span lang="th">อยู่ระหว่างบล็อกที่ผู้อ่านเลื่อนผ่านทันที</span></figcaption>
+                    </figure>
+                    <figure class="poor">
+                        <img src="assets/images/ad-viewability/podcast-top.webp" width="626" height="640" loading="lazy" data-i18n-attr="alt" data-en="Podcast page next to its top ad slot, outlined in red, below the episode links." data-th="หน้า Podcast คู่กับตำแหน่งโฆษณา Top (กรอบแดง) ใต้ลิงก์ตอนพอดแคสต์" alt="Podcast page next to its top ad slot, outlined in red, below the episode links.">
+                        <figcaption><b>Podcast top 37.6%</b><span lang="en">People come to listen or watch, not to look around.</span><span lang="th">ผู้ใช้เข้ามาเพื่อฟังหรือดู ไม่ได้มองหาสิ่งอื่น</span></figcaption>
+                    </figure>
+                </div>
+
+                <div class="insight-groups" style="margin-top:3.5rem;">
+                    <div>
+                        <h3 class="small-head"><span lang="en">What works</span><span lang="th">สิ่งที่ได้ผล</span></h3>
+                        <ol class="findings">
+                            <li><span lang="en"><strong>Full-screen formats are seen.</strong> Interstitial and openAd average over 98% because they fill the screen and ask for an action.</span><span lang="th"><strong>รูปแบบเต็มจอถูกเห็นเสมอ</strong> Interstitial และ openAd เฉลี่ยเกิน 98% เพราะแสดงเต็มจอและผู้ใช้ต้องโต้ตอบ</span></li>
+                            <li><span lang="en"><strong>One-screen content keeps ads in view.</strong> Shorts and TV-Live put the ad and the content on the same screen.</span><span lang="th"><strong>เนื้อหาที่ดูจบในจอเดียวทำให้โฆษณาอยู่ในสายตา</strong> Shorts และ TV-Live วางโฆษณากับเนื้อหาไว้ในหน้าจอเดียวกัน</span></li>
+                            <li><span lang="en"><strong>Steady mid-range units.</strong> Leaderboard, middle and top hold at 40–50% all year.</span><span lang="th"><strong>ตำแหน่งที่คงที่</strong> leaderboard, middle และ top อยู่ที่ 40–50% ตลอดปี</span></li>
+                        </ol>
+                    </div>
+                    <div>
+                        <h3 class="small-head"><span lang="en">What fails</span><span lang="th">สิ่งที่ไม่ได้ผล</span></h3>
+                        <ol class="findings">
+                            <li><span lang="en"><strong>Out-of-sight positions.</strong> Bottom and rectangle sit where readers aren&#39;t looking.</span><span lang="th"><strong>ตำแหน่งที่อยู่นอกสายตา</strong> bottom และ rectangle อยู่ในจุดที่ผู้อ่านไม่ได้มอง</span></li>
+                            <li><span lang="en"><strong>Intent beats placement.</strong> The top slot on Podcast pages scores low because people come to listen, not to browse.</span><span lang="th"><strong>เจตนาของผู้ใช้สำคัญกว่าตำแหน่ง</strong> ตำแหน่ง top ในหน้า Podcast ได้ค่าต่ำ เพราะผู้ใช้เข้ามาเพื่อฟัง ไม่ได้เข้ามาดูรอบ ๆ</span></li>
+                            <li><span lang="en"><strong>Unstable after releases.</strong> Post-article swings month to month; viewability tends to dip after deploys.</span><span lang="th"><strong>ไม่คงที่หลังปล่อยงาน</strong> post article ผันผวนทุกเดือน และ viewability มักลดลงหลัง deploy</span></li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="gold-divider"></div>
+
+        <!-- PRIORITISE -->
+        <section id="prioritise" class="band-dark">
+            <div class="wrap">
+                <div class="head">
+                    <span class="label"><span lang="en">03 Prioritise</span><span lang="th">03 จัดลำดับความสำคัญ</span></span>
+                    <h2 class="title"><span lang="en">Fix first where traffic is highest</span><span lang="th">แก้ก่อนในหน้าที่ traffic สูงที่สุด</span></h2>
+                    <p class="lede"><span lang="en">Viewability by category was matched with page views, split into section pages and article pages, and ranked with three rules.</span><span lang="th">นำ viewability รายหมวดมาจับคู่กับ page views แยกเป็นหน้า Section และหน้า Article แล้วจัดลำดับด้วยเกณฑ์ 3 ข้อ</span></p>
+                </div>
+                <div class="prio">
+                    <div class="hyp"><span class="hyp-tag" aria-hidden="true">P1</span><div><p><span lang="en"><b>High page views.</b> Most traffic, so any lift has the biggest effect.</span><span lang="th"><b>Page views สูง</b> traffic มากที่สุด ปรับเล็กน้อยก็ได้ผลมาก</span></p></div></div>
+                    <div class="hyp"><span class="hyp-tag" aria-hidden="true">P2</span><div><p><span lang="en"><b>Low viewability.</b> The ad is served but not seen, so it needs fixing now.</span><span lang="th"><b>Viewability ต่ำ</b> โฆษณาแสดงแต่ไม่ถูกมองเห็น ต้องแก้เร่งด่วน</span></p></div></div>
+                    <div class="hyp"><span class="hyp-tag" aria-hidden="true">P3</span><div><p><span lang="en"><b>Growing sections.</b> Traffic is still modest but rising, so fix ahead of time.</span><span lang="th"><b>Section ที่กำลังโต</b> page views ยังไม่สูง แต่แนวโน้มดี ควรปรับไว้ล่วงหน้า</span></p></div></div>
+                </div>
+
+                <div class="charts" style="margin-top:3rem;">
+                    <div class="chart">
+                        <div class="table-scroll">
+                    <table class="cmp" style="min-width:560px;">
+                        <caption class="small-head" style="text-align:left;"><span lang="en">Priority 1: article pages</span><span lang="th">Priority 1: หน้า Article</span></caption>
+                        <thead><tr><th><span lang="en">Section</span><span lang="th">Section</span></th><th><span lang="en">Page views</span><span lang="th">Page views</span></th><th><span lang="en">Ad units with low viewability</span><span lang="th">ตำแหน่งโฆษณาที่ viewability ต่ำ</span></th></tr></thead>
+                        <tbody>
+<tr><td>Sport</td><td>89M</td><td><ul class="dash-list"><li>headline 20.74%</li><li>postarticle 31.90%</li><li>billboard 33.02%</li></ul></td></tr>
+<tr><td>Horoscope</td><td>80M</td><td><ul class="dash-list"><li>postarticle 18.96%</li><li>headline 25.85%</li><li>billboard 34.07%</li><li>inarticle 45.30%</li></ul></td></tr>
+<tr><td>Entertain</td><td>65M</td><td><ul class="dash-list"><li>postarticle 22.94%</li><li>billboard 45.11%</li><li>headline 45.97%</li></ul></td></tr>
+<tr><td>Life</td><td>51M</td><td><ul class="dash-list"><li>postarticle 13.45%</li><li>headline 18.56%</li><li>billboard 23.11%</li><li>inarticle 44.83%</li></ul></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                    </div>
+                    <div class="chart">
+                        <div class="table-scroll">
+                    <table class="cmp" style="min-width:560px;">
+                        <caption class="small-head" style="text-align:left;"><span lang="en">Priority 1: section pages</span><span lang="th">Priority 1: หน้า Section</span></caption>
+                        <thead><tr><th><span lang="en">Section</span><span lang="th">Section</span></th><th><span lang="en">Page views</span><span lang="th">Page views</span></th><th><span lang="en">Ad units with low viewability</span><span lang="th">ตำแหน่งโฆษณาที่ viewability ต่ำ</span></th></tr></thead>
+                        <tbody>
+<tr><td>Lottery</td><td>55M</td><td><ul class="dash-list"><li>lottery-top 38.41%</li></ul></td></tr>
+<tr><td>Horoscope</td><td>18M</td><td><ul class="dash-list"><li>middle 26.36%</li></ul></td></tr>
+<tr><td>Video</td><td>7M</td><td><ul class="dash-list"><li>middle 35.64%</li><li>top 44.81%</li></ul></td></tr>
+<tr><td>Newspaper</td><td>3.7M</td><td><ul class="dash-list"><li>top 38.41%</li></ul></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                    </div>
+                </div>
+                <p class="table-note"><span lang="en">Every page on these lists combined high total impressions with low viewability.</span><span lang="th">ทุกหน้าในรายการนี้มี total impressions สูงแต่ viewability ต่ำ</span></p>
+            </div>
+        </section>
+
+        <div class="gold-divider"></div>
+
+        <!-- PLAN -->
+        <section id="plan" class="band-deep">
+            <div class="wrap">
+                <div class="head">
+                    <span class="label"><span lang="en">04 Study, design, ship</span><span lang="th">04 ศึกษา ออกแบบ และปล่อยงาน</span></span>
+                    <h2 class="title"><span lang="en">One backlog per page, one loop per backlog</span><span lang="th">หนึ่งหน้า หนึ่ง backlog ทำซ้ำเป็นรอบ</span></h2>
+                    <p class="lede"><span lang="en">Each priority page became its own backlog with its own owner, run through the same four steps over Sprints 4 to 7. The proposal itself was written in Sprint 3.</span><span lang="th">แต่ละหน้าที่ต้องแก้กลายเป็น backlog แยก มีผู้รับผิดชอบของตัวเอง และทำตาม 4 ขั้นเดียวกันในสปรินต์ที่ 4 ถึง 7 ส่วน proposal เขียนในสปรินต์ที่ 3</span></p>
+                </div>
+
+                <ol class="steps four">
+                    <li class="step"><span class="step-no">S4</span><h3><span lang="en">Study behaviour</span><span lang="th">ศึกษาพฤติกรรม</span></h3><p><span lang="en">Watch how people actually use the page: where they stop, scroll and leave.</span><span lang="th">ดูว่าผู้ใช้ใช้งานหน้านั้นจริงอย่างไร หยุดตรงไหน เลื่อนตรงไหน และออกตรงไหน</span></p></li>
+                    <li class="step"><span class="step-no">S5</span><h3><span lang="en">Design the mechanic</span><span lang="th">ออกแบบ mechanic</span></h3><p><span lang="en">Design a placement or loading change that raises % viewability for that page, such as Lazy Loading ads as they near the screen.</span><span lang="th">ออกแบบการเปลี่ยนตำแหน่งหรือวิธีโหลดเพื่อเพิ่ม % viewability ของหน้านั้น เช่น Lazy Loading ให้โฆษณาโหลดเมื่อใกล้เข้าหน้าจอ</span></p></li>
+                    <li class="step"><span class="step-no">S6</span><h3><span lang="en">Ship and track</span><span lang="th">ปล่อยและติดตาม</span></h3><p><span lang="en">Release the change and follow viewability in Google Ad Manager.</span><span lang="th">ปล่อยการเปลี่ยนแปลงและติดตาม viewability ใน Google Ad Manager</span></p></li>
+                    <li class="step"><span class="step-no">S7</span><h3><span lang="en">Report</span><span lang="th">รายงานผล</span></h3><p><span lang="en">Compare with the 2024 baseline and report back.</span><span lang="th">เทียบกับค่าฐานปี 2024 แล้วรายงานผล</span></p></li>
+                </ol>
+
+                <h3 class="sub"><span lang="en">Sprint plan</span><span lang="th">แผนสปรินต์</span></h3>
+                <div class="table-scroll">
+                    <table class="cmp sprint">
+                        <thead><tr><th><span lang="en">Backlog</span><span lang="th">Backlog</span></th><th>Sprint 3</th><th>Sprint 4</th><th>Sprint 5</th><th>Sprint 6</th><th>Sprint 7</th></tr></thead>
+                        <tbody>
+                            <tr><td><span lang="en">Proposal</span><span lang="th">Proposal</span></td><td class="on"></td><td></td><td></td><td></td><td></td></tr>
+<tr><td><span lang="en">Backlog 1: Article, Sport</span><span lang="th">Backlog 1: หน้า Article Sport</span></td><td></td><td class="on"></td><td class="on"></td><td class="on"></td><td class="on"></td></tr>
+<tr><td><span lang="en">Backlog 2: Article, Horoscope</span><span lang="th">Backlog 2: หน้า Article Horoscope</span></td><td></td><td class="on"></td><td class="on"></td><td class="on"></td><td class="on"></td></tr>
+<tr><td><span lang="en">Backlog 3: Article, Entertain</span><span lang="th">Backlog 3: หน้า Article Entertain</span></td><td></td><td class="on"></td><td class="on"></td><td class="on"></td><td class="on"></td></tr>
+<tr><td><span lang="en">Backlog 4: Article, Life</span><span lang="th">Backlog 4: หน้า Article Life</span></td><td></td><td class="on"></td><td class="on"></td><td class="on"></td><td class="on"></td></tr>
+<tr><td><span lang="en">Backlog 5: Section, Horoscope</span><span lang="th">Backlog 5: หน้า Section Horoscope</span></td><td></td><td class="on"></td><td class="on"></td><td class="on"></td><td class="on"></td></tr>
+<tr><td><span lang="en">Backlog 6: Section, Newspaper</span><span lang="th">Backlog 6: หน้า Section Newspaper</span></td><td></td><td class="on"></td><td class="on"></td><td class="on"></td><td class="on"></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <div class="gold-divider"></div>
+
+        <!-- RESULTS -->
+        <section id="results" class="band-dark">
+            <div class="wrap">
+                <div class="head">
+                    <span class="label"><span lang="en">05 Results</span><span lang="th">05 ผลลัพธ์</span></span>
+                    <h2 class="title"><span lang="en">More ads seen, more revenue, same reading experience</span><span lang="th">โฆษณาถูกเห็นมากขึ้น รายได้เพิ่มขึ้น การอ่านไม่แย่ลง</span></h2>
+                </div>
+                <div class="keyfacts two">
+                    <div class="keyfact"><b>+12%</b><span><span lang="en">Active Viewable Impressions</span><span lang="th">Active Viewable Impressions</span></span></div>
+                    <div class="keyfact"><b>+8%</b><span><span lang="en">Viewable ad revenue, above Google Ad Manager benchmarks</span><span lang="th">รายได้จากโฆษณาที่ถูกมองเห็น สูงกว่าเกณฑ์อ้างอิงของ Google Ad Manager</span></span></div>
+                </div>
+
+                <div class="learn" id="learnings" style="margin-top:4.5rem;">
+                    <div>
+                        <h3><span lang="en">What I took away</span><span lang="th">สิ่งที่ได้เรียนรู้</span></h3>
+                    </div>
+                    <ul class="lessons">
+                        <li><h4><span lang="en">Placement beats quantity</span><span lang="th">ตำแหน่งสำคัญกว่าจำนวน</span></h4><p><span lang="en">An ad that shares the screen with what people came for is worth more than another slot below the fold.</span><span lang="th">โฆษณาที่อยู่ในหน้าจอเดียวกับสิ่งที่ผู้ใช้ตั้งใจมาดู มีค่ามากกว่าการเพิ่มตำแหน่งใต้จุดที่ต้องเลื่อนลงไป</span></p></li>
+                        <li><h4><span lang="en">Every section reads differently</span><span lang="th">แต่ละ section ถูกอ่านต่างกัน</span></h4><p><span lang="en">Sport, Horoscope and Podcast readers behave differently, so one rule for every page doesn&#39;t work.</span><span lang="th">ผู้อ่าน Sport, Horoscope และ Podcast มีพฤติกรรมต่างกัน กฎเดียวใช้กับทุกหน้าไม่ได้</span></p></li>
+                        <li><h4><span lang="en">Prioritise by traffic times gap</span><span lang="th">จัดลำดับจาก traffic คูณช่องว่าง</span></h4><p><span lang="en">Ranking pages by page views and viewability gap kept the team on the changes that paid most.</span><span lang="th">การจัดลำดับหน้าตาม page views และช่องว่างของ viewability ทำให้ทีมโฟกัสงานที่ได้ผลมากที่สุด</span></p></li>
+                        <li><h4><span lang="en">Ad UX is still UX</span><span lang="th">UX ของโฆษณาก็คือ UX</span></h4><p><span lang="en">Revenue and reading experience are not a trade-off when ads load at the right time in the right place.</span><span lang="th">รายได้กับประสบการณ์การอ่านไม่ต้องแลกกัน ถ้าโฆษณาโหลดถูกจังหวะและอยู่ถูกที่</span></p></li>
+                    </ul>
+                </div>
+
+                <div class="cta-row">
+                    <a href="index.html#mu-portfolio" class="btn-outline">
+                        <i class="fas fa-arrow-left" aria-hidden="true" style="font-size:11px;"></i> <span lang="en">Back to Key Initiatives</span><span lang="th">กลับไปหน้า Key Initiatives</span>
+                    </a>
+                    <a href="thairath-money.html" class="btn-outline">
+                        <span lang="en">Next case study: Thairath Money</span><span lang="th">กรณีศึกษาถัดไป: Thairath Money</span> <i class="fas fa-arrow-right" aria-hidden="true" style="font-size:11px;"></i>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer id="mu-footer">
+        <div class="footer-container">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <h3>Khanadech Khongsombhatt</h3>
+                    <p><span lang="en">"A leader who blends Product Strategy with User Experience to build measurable digital solutions."</span><span lang="th">“ผู้นำที่ผสาน Product Strategy เข้ากับ User Experience เพื่อสร้างโซลูชันดิจิทัลที่วัดผลได้”</span></p>
+                </div>
+
+                <div class="footer-col">
+                    <h4><span lang="en">Get in Touch</span><span lang="th">ติดต่อ</span></h4>
+                    <ul class="footer-links">
+                        <li><a href="tel:+66830822189"><i class="fa fa-phone" aria-hidden="true"></i>(+66) 830822189</a></li>
+                        <li><a href="mailto:KHANADETKH@HOTMAIL.COM"><i class="fa fa-envelope" aria-hidden="true"></i>KHANADETKH@HOTMAIL.COM</a></li>
+                        <li><a href="https://khanadetkh.github.io" target="_blank" rel="noopener"><i class="fas fa-link" aria-hidden="true"></i>KHANADETKH.GITHUB.IO</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-col">
+                    <h4><span lang="en">Connect</span><span lang="th">ช่องทางอื่น</span></h4>
+                    <div class="footer-socials">
+                        <a href="https://github.com/khanadetkh" target="_blank" rel="noopener" class="social-icon" aria-label="GitHub"><i class="fab fa-github" aria-hidden="true"></i></a>
+                        <a href="https://linkedin.com/in/khanadetkh" target="_blank" rel="noopener" class="social-icon" aria-label="LinkedIn"><i class="fab fa-linkedin-in" aria-hidden="true"></i></a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <p>&copy; 2025 Khanadech Khongsombhatt — Product/UX Portfolio</p>
+                <p style="letter-spacing:0.1em; font-size:0.7rem;">ALL RIGHTS RESERVED</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        (function () {
+            var root = document.documentElement;
+            var TITLES = {
+                en: 'Ad Viewability: UX Case Study | Khanadech Khongsombhatt',
+                th: 'Ad Viewability: กรณีศึกษา UX | Khanadech Khongsombhatt'
+            };
+
+            /* ── Language ── */
+            function setLang(lang, remember) {
+                root.lang = lang;
+                root.setAttribute('data-lang', lang);
+                document.title = TITLES[lang];
+                document.querySelectorAll('[data-set-lang]').forEach(function (b) {
+                    b.setAttribute('aria-pressed', String(b.getAttribute('data-set-lang') === lang));
+                });
+                document.querySelectorAll('[data-i18n-attr]').forEach(function (el) {
+                    var v = el.getAttribute('data-' + lang);
+                    if (v) el.setAttribute(el.getAttribute('data-i18n-attr'), v);
+                });
+                if (remember) { try { localStorage.setItem('kk-lang', lang); } catch (e) {} }
+            }
+            document.querySelectorAll('[data-set-lang]').forEach(function (b) {
+                b.addEventListener('click', function () { setLang(b.getAttribute('data-set-lang'), true); });
+            });
+            setLang(root.getAttribute('data-lang') === 'th' ? 'th' : 'en', false);
+
+            /* ── Mobile menu ── */
+            var toggle = document.getElementById('menu-toggle');
+            var mobileNav = document.getElementById('mobile-nav');
+            function closeMenu() { mobileNav.classList.remove('open'); toggle.setAttribute('aria-expanded', 'false'); }
+            toggle.addEventListener('click', function () {
+                var open = mobileNav.classList.toggle('open');
+                toggle.setAttribute('aria-expanded', String(open));
+            });
+            mobileNav.querySelectorAll('a').forEach(function (a) { a.addEventListener('click', closeMenu); });
+
+            /* ── Journey tabs ── */
+            var tabs = Array.prototype.slice.call(document.querySelectorAll('.tabs [role="tab"]'));
+            function selectTab(tab, focus) {
+                tabs.forEach(function (t) {
+                    var on = t === tab;
+                    t.setAttribute('aria-selected', String(on));
+                    t.tabIndex = on ? 0 : -1;
+                    document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+                });
+                if (focus) tab.focus();
+            }
+            tabs.forEach(function (tab, i) {
+                tab.addEventListener('click', function () { selectTab(tab, false); });
+                tab.addEventListener('keydown', function (e) {
+                    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+                        e.preventDefault();
+                        var next = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+                        selectTab(next, true);
+                    }
+                });
+            });
+        })();
+    </script>
+</body>
+</html>
