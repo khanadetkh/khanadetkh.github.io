@@ -57,8 +57,9 @@
             right: 2rem;
             width: 44px;
             height: 44px;
-            background: var(--gold);
-            color: var(--bg-deep);
+            background: var(--bg-deep);
+            color: var(--text-primary);
+            border: 1px solid var(--border-strong);
             border-radius: 50%;
             display: flex;
             align-items: center;
@@ -68,7 +69,7 @@
             z-index: 100;
             transition: transform 0.3s ease, box-shadow 0.3s ease;
         }
-        .scrollToTop:hover { transform: translateY(-3px); box-shadow: none; }
+        .scrollToTop:hover { opacity: 0.75; }
 
         /* ── HEADER / NAV ── */
         header {
@@ -149,28 +150,7 @@
             background: var(--bg-deep);
         }
 
-        .hero::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background: none;
-        }
 
-        /* Decorative large text watermark */
-        .hero-watermark {
-            position: absolute;
-            right: -2rem;
-            top: 50%;
-            transform: translateY(-50%);
-            font-family: 'Bebas Neue', cursive;
-            font-size: clamp(10rem, 20vw, 22rem);
-            letter-spacing: -0.02em;
-            color: rgba(0,0,0,0.04);
-            pointer-events: none;
-            user-select: none;
-            line-height: 1;
-            white-space: nowrap;
-        }
 
         .hero-container {
             max-width: 1280px;
@@ -190,11 +170,6 @@
             align-items: center;
             gap: 1rem;
             margin-bottom: 1.5rem;
-        }
-        .hero-eyebrow-line {
-            width: 40px;
-            height: 1px;
-            background: var(--gold);
         }
         .hero-eyebrow-text {
             font-size: 0.72rem;
@@ -223,8 +198,6 @@
             line-height: 1.8;
             max-width: 540px;
             margin-bottom: 2.5rem;
-            border-left: 2px solid var(--border-strong);
-            padding-left: 1.25rem;
         }
 
         .hero-ctas {
@@ -252,7 +225,6 @@
         }
         .btn-primary:hover {
             box-shadow: none;
-            transform: translateY(-2px);
         }
 
         .btn-outline {
@@ -275,7 +247,6 @@
         .btn-outline:hover {
             background: rgba(0,0,0,0.08);
             border-color: var(--gold);
-            transform: translateY(-2px);
         }
 
         .hero-photo-wrap {
@@ -284,28 +255,10 @@
         }
         .hero-photo-frame {
             position: relative;
-            width: 320px;
-            height: 320px;
+            width: 280px;
+            height: 280px;
             border-radius: 50%;
         }
-        .hero-photo-frame::before {
-            content: '';
-            position: absolute;
-            inset: -14px;
-            border: 1px solid var(--border-strong);
-            border-radius: 50%;
-            transition: transform 0.5s ease, opacity 0.3s;
-        }
-        .hero-photo-frame:hover::before { transform: scale(1.04); opacity: 0.7; }
-        .hero-photo-frame::after {
-            content: '';
-            position: absolute;
-            inset: -26px;
-            border: 1px solid rgba(0,0,0,0.12);
-            border-radius: 50%;
-            transition: transform 0.5s ease, opacity 0.3s;
-        }
-        .hero-photo-frame:hover::after { transform: scale(1.03); opacity: 0.5; }
         .hero-photo-frame img {
             width: 100%;
             height: 100%;
@@ -314,7 +267,6 @@
             position: relative;
             z-index: 1;
             filter: grayscale(15%) contrast(1.05);
-            border: 2px solid var(--border-strong);
         }
 
         /* ── SECTION BASE ── */
@@ -347,12 +299,6 @@
             color: var(--gold);
             margin-bottom: 1rem;
         }
-        .section-label::before {
-            content: '';
-            width: 24px;
-            height: 1px;
-            background: var(--gold);
-        }
 
         .section-title {
             font-family: 'Bebas Neue', cursive;
@@ -370,55 +316,29 @@
             line-height: 1.8;
         }
 
-        /* ── DIVIDER ── */
-        .gold-divider {
-            width: 100%;
-            height: 1px;
-            background: var(--border);
-        }
 
         /* ── PORTFOLIO SECTION ── */
-        #mu-portfolio { background: var(--bg-dark); }
+        #mu-portfolio { background: var(--bg-deep); }
 
         .portfolio-grid {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
-            gap: 2px;
+            gap: 0 4rem;
+            border-top: 1px solid var(--border);
         }
 
         .portfolio-card {
-            background: var(--bg-card);
-            padding: 2.5rem;
-            position: relative;
-            overflow: hidden;
-            transition: background 0.3s ease;
-            cursor: default;
+            padding: 2.5rem 0;
+            border-bottom: 1px solid var(--border);
         }
-        .portfolio-card::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 2px;
-            background: var(--gold);
-            transform: scaleX(0);
-            transform-origin: left;
-            transition: transform 0.4s ease;
-        }
-        .portfolio-card:hover { background: var(--bg-card-hover); }
-        .portfolio-card:hover::before { transform: scaleX(1); }
 
         .portfolio-card-index {
-            font-family: 'Bebas Neue', cursive;
-            font-size: 4rem;
-            letter-spacing: 0.02em;
-            color: rgba(0,0,0,0.08);
+            font-family: 'Google Sans', sans-serif;
+            font-size: 0.75rem;
+            color: var(--text-muted);
             line-height: 1;
-            margin-bottom: 0.5rem;
-            transition: color 0.3s;
+            margin-bottom: 1rem;
         }
-        .portfolio-card:hover .portfolio-card-index { color: rgba(0,0,0,0.15); }
 
         .portfolio-card-tag {
             font-size: 0.68rem;
@@ -470,33 +390,14 @@
         .skills-grid {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
-            gap: 1px;
-            background: var(--border);
+            gap: 3rem;
         }
 
         .skill-card {
-            background: var(--bg-deep);
-            padding: 2.5rem 2rem;
-            transition: background 0.3s;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--text-primary);
         }
-        .skill-card:hover { background: var(--bg-surface); }
 
-        .skill-card-icon {
-            width: 40px;
-            height: 40px;
-            border: 1px solid var(--border-strong);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin-bottom: 1.5rem;
-            font-size: 16px;
-            color: var(--gold);
-            transition: background 0.3s, border-color 0.3s;
-        }
-        .skill-card:hover .skill-card-icon {
-            background: rgba(0,0,0,0.08);
-            border-color: var(--gold);
-        }
 
         .skill-card h3 {
             font-family: 'Bebas Neue', cursive;
@@ -612,18 +513,15 @@
         /* ── EDUCATION SECTION ── */
         #mu-education { background: var(--bg-deep); }
 
-        .education-list { display: flex; flex-direction: column; gap: 1.5rem; }
+        .education-list { display: flex; flex-direction: column; border-top: 1px solid var(--border); }
 
         .education-item {
             display: grid;
             grid-template-columns: 1fr auto;
             gap: 2rem;
-            padding: 2rem 2.5rem;
-            background: var(--bg-card);
-            border-left: 2px solid var(--gold);
-            transition: background 0.3s ease, border-color 0.3s;
+            padding: 2rem 0;
+            border-bottom: 1px solid var(--border);
         }
-        .education-item:hover { background: var(--bg-card-hover); }
 
         .edu-school {
             font-family: 'Bebas Neue', cursive;
@@ -656,7 +554,7 @@
 
         /* ── FOOTER ── */
         footer {
-            background: var(--bg-card);
+            background: var(--bg-deep);
             border-top: 1px solid var(--border);
         }
 
@@ -771,7 +669,7 @@
             .hero-container { grid-template-columns: 1fr; text-align: center; }
             .hero-photo-wrap { display: none; }
             .hero-eyebrow { justify-content: center; }
-            .hero-desc { border-left: none; padding-left: 0; border-top: 1px solid var(--border-strong); padding-top: 1.25rem; }
+            .hero-desc { margin-left: auto; margin-right: auto; }
             .hero-ctas { justify-content: center; }
             .experience-item { grid-template-columns: 1fr; gap: 0.5rem; }
             .exp-meta { display: flex; align-items: center; gap: 1.5rem; }
@@ -875,11 +773,9 @@
 
         <!-- HERO -->
         <section id="mu-hero-banner" class="hero">
-            <div class="hero-watermark" aria-hidden="true">KK</div>
             <div class="hero-container">
                 <div data-aos="fade-right" data-aos-easing="ease-out-cubic" data-aos-duration="900">
                     <div class="hero-eyebrow">
-                        <span class="hero-eyebrow-line"></span>
                         <span class="hero-eyebrow-text">Hello, I'm Khanadech Khongsombhatt</span>
                     </div>
                     <h1 class="hero-title">
@@ -906,8 +802,6 @@
                 </div>
             </div>
         </section>
-
-        <div class="gold-divider"></div>
 
         <!-- PORTFOLIO -->
         <section id="mu-portfolio">
@@ -978,8 +872,6 @@
             </div>
         </section>
 
-        <div class="gold-divider"></div>
-
         <!-- SKILLS -->
         <section id="mu-service">
             <div class="section-container">
@@ -990,7 +882,6 @@
 
                 <div class="skills-grid" data-aos="fade-up" data-aos-delay="100">
                     <div class="skill-card">
-                        <div class="skill-card-icon"><i class="fas fa-sitemap"></i></div>
                         <h3>Product Strategy &amp; Leadership</h3>
                         <ul class="skill-list">
                             <li>Product Strategy</li>
@@ -1001,7 +892,6 @@
                         </ul>
                     </div>
                     <div class="skill-card">
-                        <div class="skill-card-icon"><i class="fas fa-palette"></i></div>
                         <h3>UX/UI Design &amp; User Research</h3>
                         <ul class="skill-list">
                             <li>User Research (Surveys, Interviews, Usability Testing, A/B Testing)</li>
@@ -1011,7 +901,6 @@
                         </ul>
                     </div>
                     <div class="skill-card">
-                        <div class="skill-card-icon"><i class="fas fa-chart-line"></i></div>
                         <h3>Data Analytics</h3>
                         <ul class="skill-list">
                             <li>GA4 (Google Analytics 4)</li>
@@ -1023,7 +912,6 @@
                         </ul>
                     </div>
                     <div class="skill-card">
-                        <div class="skill-card-icon"><i class="fas fa-code"></i></div>
                         <h3>Technical &amp; Soft Skills</h3>
                         <ul class="skill-list">
                             <li>HTML, CSS, JavaScript</li>
@@ -1037,8 +925,6 @@
                 </div>
             </div>
         </section>
-
-        <div class="gold-divider"></div>
 
         <!-- EXPERIENCE -->
         <section id="mu-experience">
@@ -1137,8 +1023,6 @@
                 </div>
             </div>
         </section>
-
-        <div class="gold-divider"></div>
 
         <!-- EDUCATION -->
         <section id="mu-education">

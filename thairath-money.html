@@ -98,13 +98,14 @@
         .scrollToTop {
             position: fixed; bottom: 2rem; right: 2rem;
             width: 44px; height: 44px;
-            background: var(--gold); color: var(--bg-deep);
+            background: var(--bg-deep); color: var(--text-primary);
+            border: 1px solid var(--border-strong);
             border-radius: 50%;
             display: flex; align-items: center; justify-content: center;
             font-size: 16px; text-decoration: none; z-index: 100;
             transition: transform 0.3s ease, box-shadow 0.3s ease;
         }
-        .scrollToTop:hover { transform: translateY(-3px); box-shadow: none; }
+        .scrollToTop:hover { opacity: 0.75; }
 
         /* ── HEADER / NAV ── */
         .site-header {
@@ -191,7 +192,6 @@
             letter-spacing: var(--label-tracking); text-transform: uppercase;
             color: var(--gold); margin-bottom: 1rem;
         }
-        .label::before { content: ''; width: 24px; height: 1px; background: var(--gold); flex: none; }
 
         .title {
             font-size: calc(clamp(2.4rem, 4.6vw, 3.8rem) * var(--display-scale));
@@ -503,12 +503,12 @@
         }
         html[data-lang="th"] .btn-primary, html[data-lang="th"] .btn-outline { letter-spacing: 0.02em; font-size: 0.92rem; font-weight: 600; }
         .btn-primary { background: var(--gold); color: var(--bg-deep); }
-        .btn-primary:hover { box-shadow: none; transform: translateY(-2px); }
+        .btn-primary:hover { opacity: 0.85; }
         .btn-outline { color: var(--gold); border: 1px solid var(--border-strong); }
-        .btn-outline:hover { background: rgba(0,0,0,0.08); border-color: var(--gold); transform: translateY(-2px); }
+        .btn-outline:hover { background: rgba(0,0,0,0.08); border-color: var(--gold); }
 
         /* ── FOOTER (same as index.html) ── */
-        footer { background: var(--bg-card); border-top: 1px solid var(--border); }
+        footer { background: var(--bg-deep); border-top: 1px solid var(--border); }
         .footer-container { max-width: 1280px; margin: 0 auto; padding: 5rem 2rem 0; }
         .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 4rem; padding-bottom: 3rem; border-bottom: 1px solid var(--border); }
         .footer-brand h3 { font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: 1.6rem; letter-spacing: 0.08em; line-height: 1.2; color: var(--gold); margin-bottom: 1rem; }
