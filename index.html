@@ -8,29 +8,29 @@
     <meta name="author" content="Khanadech Khongsombhatt">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Google+Sans:ital,opsz,wght@0,17..18,400..700;1,17..18,400..700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.1/css/all.min.css" rel="stylesheet">
     <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
 
     <style>
         :root {
-            --gold: #C9A96E;
-            --gold-light: #E8D5A3;
-            --gold-dim: #8A6E3E;
-            --cream: #F5F0E8;
-            --off-white: #EDE8DE;
-            --bg-deep: #0A0A0A;
-            --bg-dark: #111111;
-            --bg-card: #161616;
-            --bg-card-hover: #1C1C1C;
-            --bg-surface: #1A1A1A;
-            --border: rgba(201,169,110,0.15);
-            --border-strong: rgba(201,169,110,0.35);
-            --text-primary: #F0EAD6;
-            --text-secondary: #9E9585;
-            --text-muted: #5A5550;
-            --accent-green: #4CAF7D;
-            --accent-blue: #4A90D9;
+            --gold: #111111;
+            --gold-light: #444444;
+            --gold-dim: #6B6B6B;
+            --cream: #FFFFFF;
+            --off-white: #F5F5F5;
+            --bg-deep: #FFFFFF;
+            --bg-dark: #FFFFFF;
+            --bg-card: #F6F6F6;
+            --bg-card-hover: #EFEFEF;
+            --bg-surface: #F6F6F6;
+            --border: rgba(0,0,0,0.10);
+            --border-strong: rgba(0,0,0,0.28);
+            --text-primary: #111111;
+            --text-secondary: #555555;
+            --text-muted: #6B6B6B;
+            --accent-green: #111111;
+            --accent-blue: #111111;
         }
 
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -38,7 +38,7 @@
         html { scroll-behavior: smooth; }
 
         body {
-            font-family: 'Google Sans', sans-serif;
+            font-family: 'Poppins', sans-serif;
             background-color: var(--bg-deep);
             color: var(--text-primary);
             line-height: 1.7;
@@ -46,8 +46,9 @@
         }
 
         h1, h2, h3, h4, h5, h6 {
-            font-family: 'Bebas Neue', cursive;
-            letter-spacing: 0.04em;
+            font-family: 'Poppins', sans-serif;
+            letter-spacing: -0.01em;
+            font-weight: 600;
         }
 
         /* ── SCROLL TO TOP ── */
@@ -57,8 +58,9 @@
             right: 2rem;
             width: 44px;
             height: 44px;
-            background: var(--gold);
-            color: var(--bg-deep);
+            background: var(--bg-deep);
+            color: var(--text-primary);
+            border: 1px solid var(--border-strong);
             border-radius: 50%;
             display: flex;
             align-items: center;
@@ -68,14 +70,14 @@
             z-index: 100;
             transition: transform 0.3s ease, box-shadow 0.3s ease;
         }
-        .scrollToTop:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(201,169,110,0.35); }
+        .scrollToTop:hover { opacity: 0.75; }
 
         /* ── HEADER / NAV ── */
         header {
             position: sticky;
             top: 0;
             z-index: 50;
-            background: rgba(10,10,10,0.88);
+            background: rgba(255,255,255,0.92);
             backdrop-filter: blur(16px);
             -webkit-backdrop-filter: blur(16px);
             border-bottom: 1px solid var(--border);
@@ -92,12 +94,13 @@
         }
 
         .nav-brand {
-            font-family: 'Bebas Neue', cursive;
-            font-size: 1.4rem;
-            letter-spacing: 0.12em;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.01rem;
+            letter-spacing: -0.01em;
             color: var(--gold);
             text-decoration: none;
             transition: opacity 0.2s;
+            font-weight: 600;
         }
         .nav-brand:hover { opacity: 0.8; }
 
@@ -149,30 +152,7 @@
             background: var(--bg-deep);
         }
 
-        .hero::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background:
-                radial-gradient(ellipse 60% 50% at 70% 50%, rgba(201,169,110,0.06) 0%, transparent 60%),
-                radial-gradient(ellipse 40% 60% at 20% 80%, rgba(74,144,217,0.04) 0%, transparent 50%);
-        }
 
-        /* Decorative large text watermark */
-        .hero-watermark {
-            position: absolute;
-            right: -2rem;
-            top: 50%;
-            transform: translateY(-50%);
-            font-family: 'Bebas Neue', cursive;
-            font-size: clamp(10rem, 20vw, 22rem);
-            letter-spacing: -0.02em;
-            color: rgba(201,169,110,0.04);
-            pointer-events: none;
-            user-select: none;
-            line-height: 1;
-            white-space: nowrap;
-        }
 
         .hero-container {
             max-width: 1280px;
@@ -193,11 +173,6 @@
             gap: 1rem;
             margin-bottom: 1.5rem;
         }
-        .hero-eyebrow-line {
-            width: 40px;
-            height: 1px;
-            background: var(--gold);
-        }
         .hero-eyebrow-text {
             font-size: 0.72rem;
             font-weight: 600;
@@ -207,12 +182,13 @@
         }
 
         .hero-title {
-            font-family: 'Bebas Neue', cursive;
-            font-size: clamp(3.5rem, 7vw, 6.5rem);
-            line-height: 0.95;
-            letter-spacing: 0.02em;
+            font-family: 'Poppins', sans-serif;
+            font-size: clamp(2.52rem, 5.04vw, 4.68rem);
+            line-height: 1.1;
+            letter-spacing: -0.01em;
             color: var(--text-primary);
             margin-bottom: 1.5rem;
+            font-weight: 600;
         }
         .hero-title .highlight {
             color: var(--gold);
@@ -225,8 +201,6 @@
             line-height: 1.8;
             max-width: 540px;
             margin-bottom: 2.5rem;
-            border-left: 2px solid var(--border-strong);
-            padding-left: 1.25rem;
         }
 
         .hero-ctas {
@@ -242,7 +216,7 @@
             padding: 0.9rem 2rem;
             background: var(--gold);
             color: var(--bg-deep);
-            font-family: 'Google Sans', sans-serif;
+            font-family: 'Poppins', sans-serif;
             font-size: 0.82rem;
             font-weight: 700;
             letter-spacing: 0.12em;
@@ -253,8 +227,7 @@
             transition: box-shadow 0.3s ease, transform 0.2s ease;
         }
         .btn-primary:hover {
-            box-shadow: 0 8px 32px rgba(201,169,110,0.4);
-            transform: translateY(-2px);
+            box-shadow: none;
         }
 
         .btn-outline {
@@ -264,7 +237,7 @@
             padding: 0.9rem 2rem;
             background: transparent;
             color: var(--gold);
-            font-family: 'Google Sans', sans-serif;
+            font-family: 'Poppins', sans-serif;
             font-size: 0.82rem;
             font-weight: 700;
             letter-spacing: 0.12em;
@@ -275,9 +248,8 @@
             transition: background 0.3s ease, border-color 0.3s ease, transform 0.2s ease;
         }
         .btn-outline:hover {
-            background: rgba(201,169,110,0.08);
+            background: rgba(0,0,0,0.08);
             border-color: var(--gold);
-            transform: translateY(-2px);
         }
 
         .hero-photo-wrap {
@@ -286,28 +258,10 @@
         }
         .hero-photo-frame {
             position: relative;
-            width: 320px;
-            height: 320px;
+            width: 280px;
+            height: 280px;
             border-radius: 50%;
         }
-        .hero-photo-frame::before {
-            content: '';
-            position: absolute;
-            inset: -14px;
-            border: 1px solid var(--border-strong);
-            border-radius: 50%;
-            transition: transform 0.5s ease, opacity 0.3s;
-        }
-        .hero-photo-frame:hover::before { transform: scale(1.04); opacity: 0.7; }
-        .hero-photo-frame::after {
-            content: '';
-            position: absolute;
-            inset: -26px;
-            border: 1px solid rgba(201,169,110,0.12);
-            border-radius: 50%;
-            transition: transform 0.5s ease, opacity 0.3s;
-        }
-        .hero-photo-frame:hover::after { transform: scale(1.03); opacity: 0.5; }
         .hero-photo-frame img {
             width: 100%;
             height: 100%;
@@ -316,7 +270,6 @@
             position: relative;
             z-index: 1;
             filter: grayscale(15%) contrast(1.05);
-            border: 2px solid var(--border-strong);
         }
 
         /* ── SECTION BASE ── */
@@ -330,6 +283,12 @@
 
         .section-header {
             margin-bottom: 4rem;
+            /* Undo the sticky nav styles the bare `header` selector applies */
+            position: static;
+            background: none;
+            backdrop-filter: none;
+            -webkit-backdrop-filter: none;
+            border-bottom: none;
         }
 
         .section-label {
@@ -343,19 +302,14 @@
             color: var(--gold);
             margin-bottom: 1rem;
         }
-        .section-label::before {
-            content: '';
-            width: 24px;
-            height: 1px;
-            background: var(--gold);
-        }
 
         .section-title {
-            font-family: 'Bebas Neue', cursive;
-            font-size: clamp(2.5rem, 5vw, 4rem);
-            letter-spacing: 0.04em;
+            font-family: 'Poppins', sans-serif;
+            font-size: clamp(1.8rem, 3.6vw, 2.88rem);
+            letter-spacing: -0.01em;
             color: var(--text-primary);
             line-height: 1;
+            font-weight: 600;
         }
 
         .section-subtitle {
@@ -366,55 +320,29 @@
             line-height: 1.8;
         }
 
-        /* ── DIVIDER ── */
-        .gold-divider {
-            width: 100%;
-            height: 1px;
-            background: linear-gradient(90deg, transparent, var(--gold-dim), transparent);
-        }
 
         /* ── PORTFOLIO SECTION ── */
-        #mu-portfolio { background: var(--bg-dark); }
+        #mu-portfolio { background: var(--bg-deep); }
 
         .portfolio-grid {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
-            gap: 2px;
+            gap: 0 4rem;
+            border-top: 1px solid var(--border);
         }
 
         .portfolio-card {
-            background: var(--bg-card);
-            padding: 2.5rem;
-            position: relative;
-            overflow: hidden;
-            transition: background 0.3s ease;
-            cursor: default;
+            padding: 2.5rem 0;
+            border-bottom: 1px solid var(--border);
         }
-        .portfolio-card::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 2px;
-            background: var(--gold);
-            transform: scaleX(0);
-            transform-origin: left;
-            transition: transform 0.4s ease;
-        }
-        .portfolio-card:hover { background: var(--bg-card-hover); }
-        .portfolio-card:hover::before { transform: scaleX(1); }
 
         .portfolio-card-index {
-            font-family: 'Bebas Neue', cursive;
-            font-size: 4rem;
-            letter-spacing: 0.02em;
-            color: rgba(201,169,110,0.08);
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.75rem;
+            color: var(--text-muted);
             line-height: 1;
-            margin-bottom: 0.5rem;
-            transition: color 0.3s;
+            margin-bottom: 1rem;
         }
-        .portfolio-card:hover .portfolio-card-index { color: rgba(201,169,110,0.15); }
 
         .portfolio-card-tag {
             font-size: 0.68rem;
@@ -427,12 +355,13 @@
         }
 
         .portfolio-card h3 {
-            font-family: 'Bebas Neue', cursive;
-            font-size: 1.65rem;
-            letter-spacing: 0.04em;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.19rem;
+            letter-spacing: -0.01em;
             color: var(--text-primary);
             margin-bottom: 0.75rem;
             line-height: 1.1;
+            font-weight: 600;
         }
 
         .portfolio-card p {
@@ -456,47 +385,33 @@
         }
         .portfolio-link:hover { gap: 0.8rem; }
 
+        /* Fifth card spans both columns so the grid has no empty cell */
+        .portfolio-card--wide { grid-column: 1 / -1; }
+        .portfolio-card--wide p { max-width: 70ch; }
+
         /* ── SKILLS SECTION ── */
         #mu-service { background: var(--bg-deep); }
 
         .skills-grid {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
-            gap: 1px;
-            background: var(--border);
+            gap: 3rem;
         }
 
         .skill-card {
-            background: var(--bg-deep);
-            padding: 2.5rem 2rem;
-            transition: background 0.3s;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--text-primary);
         }
-        .skill-card:hover { background: var(--bg-surface); }
 
-        .skill-card-icon {
-            width: 40px;
-            height: 40px;
-            border: 1px solid var(--border-strong);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin-bottom: 1.5rem;
-            font-size: 16px;
-            color: var(--gold);
-            transition: background 0.3s, border-color 0.3s;
-        }
-        .skill-card:hover .skill-card-icon {
-            background: rgba(201,169,110,0.08);
-            border-color: var(--gold);
-        }
 
         .skill-card h3 {
-            font-family: 'Bebas Neue', cursive;
-            font-size: 1.2rem;
-            letter-spacing: 0.06em;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1rem;
+            letter-spacing: -0.01em;
             color: var(--text-primary);
             margin-bottom: 1.25rem;
             line-height: 1.2;
+            font-weight: 600;
         }
 
         .skill-list {
@@ -561,12 +476,13 @@
         .exp-content { }
 
         .exp-title {
-            font-family: 'Bebas Neue', cursive;
-            font-size: 1.8rem;
-            letter-spacing: 0.04em;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.3rem;
+            letter-spacing: -0.01em;
             color: var(--text-primary);
             margin-bottom: 0.25rem;
             line-height: 1;
+            font-weight: 600;
         }
 
         .exp-company {
@@ -604,25 +520,23 @@
         /* ── EDUCATION SECTION ── */
         #mu-education { background: var(--bg-deep); }
 
-        .education-list { display: flex; flex-direction: column; gap: 1.5rem; }
+        .education-list { display: flex; flex-direction: column; border-top: 1px solid var(--border); }
 
         .education-item {
             display: grid;
             grid-template-columns: 1fr auto;
             gap: 2rem;
-            padding: 2rem 2.5rem;
-            background: var(--bg-card);
-            border-left: 2px solid var(--gold);
-            transition: background 0.3s ease, border-color 0.3s;
+            padding: 2rem 0;
+            border-bottom: 1px solid var(--border);
         }
-        .education-item:hover { background: var(--bg-card-hover); }
 
         .edu-school {
-            font-family: 'Bebas Neue', cursive;
-            font-size: 1.35rem;
-            letter-spacing: 0.04em;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.05rem;
+            letter-spacing: -0.01em;
             color: var(--text-primary);
             margin-bottom: 0.3rem;
+            font-weight: 600;
         }
         .edu-degree {
             font-size: 0.85rem;
@@ -637,18 +551,19 @@
             line-height: 1.65;
         }
         .edu-year {
-            font-family: 'Bebas Neue', cursive;
-            font-size: 1.2rem;
-            letter-spacing: 0.08em;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.86rem;
+            letter-spacing: -0.01em;
             color: var(--text-muted);
             white-space: nowrap;
             text-align: right;
             padding-top: 0.15rem;
+            font-weight: 600;
         }
 
         /* ── FOOTER ── */
         footer {
-            background: var(--bg-card);
+            background: var(--bg-deep);
             border-top: 1px solid var(--border);
         }
 
@@ -667,11 +582,12 @@
         }
 
         .footer-brand h3 {
-            font-family: 'Bebas Neue', cursive;
-            font-size: 1.6rem;
-            letter-spacing: 0.08em;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.15rem;
+            letter-spacing: -0.01em;
             color: var(--gold);
             margin-bottom: 1rem;
+            font-weight: 600;
         }
         .footer-brand p {
             font-size: 0.9rem;
@@ -723,7 +639,7 @@
         .social-icon:hover {
             border-color: var(--gold);
             color: var(--gold);
-            background: rgba(201,169,110,0.05);
+            background: rgba(0,0,0,0.05);
         }
 
         .footer-bottom {
@@ -763,7 +679,7 @@
             .hero-container { grid-template-columns: 1fr; text-align: center; }
             .hero-photo-wrap { display: none; }
             .hero-eyebrow { justify-content: center; }
-            .hero-desc { border-left: none; padding-left: 0; border-top: 1px solid var(--border-strong); padding-top: 1.25rem; }
+            .hero-desc { margin-left: auto; margin-right: auto; }
             .hero-ctas { justify-content: center; }
             .experience-item { grid-template-columns: 1fr; gap: 0.5rem; }
             .exp-meta { display: flex; align-items: center; gap: 1.5rem; }
@@ -782,7 +698,7 @@
             top: 100%;
             left: 0;
             right: 0;
-            background: rgba(10,10,10,0.97);
+            background: rgba(255,255,255,0.98);
             backdrop-filter: blur(20px);
             border-bottom: 1px solid var(--border);
             padding: 1.5rem 2rem;
@@ -823,7 +739,7 @@
         .visit-btn:hover {
             border-color: var(--gold);
             color: var(--gold);
-            background: rgba(201,169,110,0.04);
+            background: rgba(0,0,0,0.04);
         }
     </style>
 </head>
@@ -867,11 +783,9 @@
 
         <!-- HERO -->
         <section id="mu-hero-banner" class="hero">
-            <div class="hero-watermark" aria-hidden="true">KK</div>
             <div class="hero-container">
                 <div data-aos="fade-right" data-aos-easing="ease-out-cubic" data-aos-duration="900">
                     <div class="hero-eyebrow">
-                        <span class="hero-eyebrow-line"></span>
                         <span class="hero-eyebrow-text">Hello, I'm Khanadech Khongsombhatt</span>
                     </div>
                     <h1 class="hero-title">
@@ -882,7 +796,7 @@
                         A results-oriented professional with over 4 years of experience at the intersection of user experience and business objectives. Bridging user needs with strategic goals through data analysis, design thinking, and agile leadership.
                     </p>
                     <div class="hero-ctas">
-                        <a href="#mu-portfolio" class="btn-primary" style="display:none;">
+                        <a href="#mu-portfolio" class="btn-primary">
                             View Key Achievements <i class="fas fa-arrow-right" style="font-size:11px;"></i>
                         </a>
                         <a href="assets/Khanadech_Resume.pdf" target="_blank" class="btn-outline">
@@ -899,10 +813,8 @@
             </div>
         </section>
 
-        <div class="gold-divider" style="display:none;"></div>
-
         <!-- PORTFOLIO -->
-        <section id="mu-portfolio" style="display:none;">
+        <section id="mu-portfolio">
             <div class="section-container">
                 <header class="section-header" data-aos="fade-up">
                     <span class="section-label">Key Initiatives & Achievements</span>
@@ -950,6 +862,16 @@
                             View Details <i class="fas fa-arrow-right" style="font-size:10px;"></i>
                         </a>
                     </article>
+
+                    <article class="portfolio-card portfolio-card--wide">
+                        <div class="portfolio-card-index">05</div>
+                        <span class="portfolio-card-tag">Design Thinking · UX Research · Thairath Online</span>
+                        <h3>Thairath Money</h3>
+                        <p>A Design Thinking case study for the Business section of Thairath Online: empathizing with investors and advertisers through 13 interviews, a 23-person survey and 5 competitor reviews, then defining the problems as How Might We questions and turning each into a design direction.</p>
+                        <a href="thairath-money.html" class="portfolio-link" aria-label="View Thairath Money Case Study">
+                            View Case Study <i class="fas fa-arrow-right" style="font-size:10px;"></i>
+                        </a>
+                    </article>
                 </div>
 
                 <div data-aos="fade-up" data-aos-delay="200">
@@ -959,8 +881,6 @@
                 </div>
             </div>
         </section>
-
-        <div class="gold-divider"></div>
 
         <!-- SKILLS -->
         <section id="mu-service">
@@ -972,7 +892,6 @@
 
                 <div class="skills-grid" data-aos="fade-up" data-aos-delay="100">
                     <div class="skill-card">
-                        <div class="skill-card-icon"><i class="fas fa-sitemap"></i></div>
                         <h3>Product Strategy &amp; Leadership</h3>
                         <ul class="skill-list">
                             <li>Product Strategy</li>
@@ -983,7 +902,6 @@
                         </ul>
                     </div>
                     <div class="skill-card">
-                        <div class="skill-card-icon"><i class="fas fa-palette"></i></div>
                         <h3>UX/UI Design &amp; User Research</h3>
                         <ul class="skill-list">
                             <li>User Research (Surveys, Interviews, Usability Testing, A/B Testing)</li>
@@ -993,7 +911,6 @@
                         </ul>
                     </div>
                     <div class="skill-card">
-                        <div class="skill-card-icon"><i class="fas fa-chart-line"></i></div>
                         <h3>Data Analytics</h3>
                         <ul class="skill-list">
                             <li>GA4 (Google Analytics 4)</li>
@@ -1005,7 +922,6 @@
                         </ul>
                     </div>
                     <div class="skill-card">
-                        <div class="skill-card-icon"><i class="fas fa-code"></i></div>
                         <h3>Technical &amp; Soft Skills</h3>
                         <ul class="skill-list">
                             <li>HTML, CSS, JavaScript</li>
@@ -1019,8 +935,6 @@
                 </div>
             </div>
         </section>
-
-        <div class="gold-divider"></div>
 
         <!-- EXPERIENCE -->
         <section id="mu-experience">
@@ -1119,8 +1033,6 @@
                 </div>
             </div>
         </section>
-
-        <div class="gold-divider"></div>
 
         <!-- EDUCATION -->
         <section id="mu-education">
