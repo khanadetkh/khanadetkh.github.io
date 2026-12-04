@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>CMS V.5: UX Case Study | Khanadech Khongsombhatt</title>
+    <meta name="description" content="UX case study: redesigning how Thairath Online&#39;s editors create news, novels and podcasts in the new CMS V.5, through user-flow analysis, pain-point scoring and concept testing.">
+    <meta name="author" content="Khanadech Khongsombhatt">
+
+    <script>document.documentElement.classList.add('js');</script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.1/css/all.min.css" rel="stylesheet">
+
+    <style>
+        /* ── TOKENS (same as index.html) ── */
+        :root {
+            --gold: #111111;
+            --gold-light: #444444;
+            --gold-dim: #6B6B6B;
+            --bg-deep: #FFFFFF;
+            --bg-dark: #FFFFFF;
+            --bg-card: #F6F6F6;
+            --bg-card-hover: #EFEFEF;
+            --border: rgba(0,0,0,0.10);
+            --border-strong: rgba(0,0,0,0.28);
+            --text-primary: #111111;
+            --text-secondary: #555555;
+            --text-dim: #6B6B6B;
+
+            --font-body: 'Poppins', sans-serif;
+            --font-display: 'Poppins', sans-serif;
+            --display-tracking: -0.01em;
+            --display-leading: 1.15;
+            --display-scale: 0.72;
+            --label-tracking: 0.22em;
+            --label-size: 0.7rem;
+        }
+
+
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        html { scroll-behavior: smooth; scroll-padding-top: 88px; }
+
+        body {
+            font-family: var(--font-body);
+            background-color: var(--bg-deep);
+            color: var(--text-primary);
+            line-height: 1.7;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, h4 {
+            font-family: var(--font-display);
+            font-weight: 600;
+            letter-spacing: var(--display-tracking);
+            line-height: var(--display-leading);
+        }
+
+        a { color: inherit; }
+        ul, ol { list-style: none; }
+        img { max-width: 100%; display: block; }
+
+        :focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+
+        /* ── SCROLL TO TOP ── */
+        .scrollToTop {
+            position: fixed; bottom: 2rem; right: 2rem;
+            width: 44px; height: 44px;
+            background: var(--bg-deep); color: var(--text-primary);
+            border: 1px solid var(--border-strong);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 16px; text-decoration: none; z-index: 100;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .scrollToTop:hover { opacity: 0.75; }
+
+        /* ── HEADER / NAV ── */
+        .site-header {
+            position: sticky; top: 0; z-index: 50;
+            background: rgba(255,255,255,0.92);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border);
+        }
+        .nav-container {
+            max-width: 1280px; margin: 0 auto; padding: 0 2rem;
+            display: flex; align-items: center; justify-content: space-between;
+            height: 68px; position: relative;
+        }
+        .nav-brand {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.01rem; letter-spacing: -0.01em;
+            color: var(--gold); text-decoration: none;
+            font-weight: 600;
+        }
+        .nav-right { display: flex; align-items: center; gap: 1.75rem; }
+        .nav-links { display: flex; gap: 2.25rem; }
+        .nav-links a {
+            font-size: 0.8rem; font-weight: 500;
+            letter-spacing: 0.15em; text-transform: uppercase;
+            color: var(--text-secondary); text-decoration: none;
+            transition: color 0.2s; position: relative;
+        }
+        .nav-links { gap: 1.9rem; }
+        .nav-links a::after {
+            content: ''; position: absolute; bottom: -4px; left: 0;
+            width: 0; height: 1px; background: var(--gold);
+            transition: width 0.3s ease;
+        }
+        .nav-links a:hover { color: var(--gold); }
+        .nav-links a:hover::after { width: 100%; }
+
+
+        #menu-toggle {
+            display: none; background: none;
+            border: 1px solid var(--border-strong); color: var(--text-secondary);
+            width: 38px; height: 34px; cursor: pointer; font-size: 15px;
+        }
+        #mobile-nav {
+            display: none; position: absolute; top: 100%; left: 0; right: 0;
+            background: rgba(255,255,255,0.98);
+            border-bottom: 1px solid var(--border);
+            padding: 0.5rem 2rem 1rem;
+        }
+        #mobile-nav.open { display: block; }
+        #mobile-nav li { border-bottom: 1px solid var(--border); }
+        #mobile-nav li:last-child { border-bottom: none; }
+        #mobile-nav a {
+            display: block; padding: 0.9rem 0;
+            font-size: 0.9rem; font-weight: 500;
+            color: var(--text-secondary); text-decoration: none;
+        }
+        #mobile-nav a:hover { color: var(--gold); }
+
+        /* ── SHARED SECTION PARTS ── */
+        .wrap { max-width: 1280px; margin: 0 auto; padding: 6rem 2rem; }
+        .band-dark { background: var(--bg-dark); }
+        .band-deep { background: var(--bg-deep); }
+        .gold-divider {
+            width: 100%; height: 1px;
+            background: var(--border);
+        }
+
+        .label {
+            display: inline-flex; align-items: center; gap: 0.75rem;
+            font-size: var(--label-size); font-weight: 600;
+            letter-spacing: var(--label-tracking); text-transform: uppercase;
+            color: var(--gold); margin-bottom: 1rem;
+        }
+
+        .title {
+            font-size: calc(clamp(2.4rem, 4.6vw, 3.8rem) * var(--display-scale));
+            color: var(--text-primary);
+            max-width: 22ch;
+        }
+        .lede {
+            font-size: 1.02rem; color: var(--text-secondary);
+            max-width: 66ch; margin-top: 1.1rem;
+        }
+        .head { margin-bottom: 3.25rem; }
+
+        .sub {
+            font-size: calc(1.7rem * var(--display-scale) + 0.12rem);
+            color: var(--text-primary);
+            margin: 4rem 0 0.6rem;
+        }
+        .sub-note { font-size: 0.92rem; color: var(--text-secondary); max-width: 66ch; margin-bottom: 1.75rem; }
+
+        .small-head {
+            font-family: var(--font-body);
+            font-size: var(--label-size); font-weight: 600;
+            letter-spacing: var(--label-tracking); text-transform: uppercase;
+            line-height: 1.5;
+            color: var(--text-dim); margin-bottom: 0.7rem;
+        }
+
+        .dash-list { display: flex; flex-direction: column; gap: 0.5rem; }
+        .dash-list li {
+            position: relative; padding-left: 1.25rem;
+            font-size: 0.9rem; color: var(--text-secondary); line-height: 1.6;
+        }
+        .dash-list li::before {
+            content: ''; position: absolute; left: 0; top: 0.75em;
+            width: 7px; height: 1px; background: var(--gold-dim);
+        }
+        .dash-list strong, .findings strong, .pairs strong { color: var(--text-primary); font-weight: 600; }
+
+        .chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+        .chips li {
+            font-size: 0.78rem; color: var(--text-secondary);
+            border: 1px solid var(--border-strong);
+            padding: 0.15rem 0.6rem; line-height: 1.6;
+        }
+
+        /* ── HERO ── */
+        .case-hero { position: relative; overflow: hidden; background: var(--bg-deep); }
+        .case-hero::before {
+            content: ''; position: absolute; inset: 0;
+            background: none;
+            pointer-events: none;
+        }
+        .hero-grid {
+            max-width: 1280px; margin: 0 auto; padding: 3.5rem 2rem 0;
+            display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 4rem;
+            align-items: end; position: relative;
+        }
+        .hero-text { padding-bottom: 4.5rem; }
+        .back-link {
+            display: inline-flex; align-items: center; gap: 0.6rem;
+            font-size: 0.82rem; font-weight: 500; color: var(--text-secondary);
+            text-decoration: none; margin-bottom: 3.5rem;
+            transition: color 0.2s, gap 0.2s;
+        }
+        .back-link:hover { color: var(--gold); gap: 0.85rem; }
+        .hero-kicker { font-size: 0.95rem; color: var(--gold); margin-bottom: 0.5rem; }
+        .hero-title {
+            font-family: 'Poppins', sans-serif !important;
+            font-weight: 600 !important;
+            font-size: clamp(2.88rem, 7.92vw, 6.84rem);
+            line-height: 1.1 !important; letter-spacing: -0.01em !important;
+            color: var(--text-primary);
+            margin-bottom: 1.75rem;
+        }
+        .hero-lede {
+            font-size: 1.15rem; color: var(--text-primary);
+            max-width: 46ch; line-height: 1.65;
+        }
+
+        .facts {
+            display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+            margin-top: 3.25rem; border-top: 1px solid var(--border-strong);
+        }
+        .facts > div { padding: 1.1rem 1.25rem 0 0; }
+        .facts dt {
+            font-size: var(--label-size); font-weight: 600;
+            letter-spacing: var(--label-tracking); text-transform: uppercase;
+            color: var(--text-dim); margin-bottom: 0.3rem;
+        }
+        .facts dd { font-size: 0.9rem; color: var(--text-primary); line-height: 1.5; }
+        .facts a { color: var(--gold); text-decoration: none; border-bottom: 1px solid var(--border-strong); }
+        .facts a:hover { border-bottom-color: var(--gold); }
+
+        .phone { align-self: end; }
+        .phone img {
+            width: 100%; height: auto;
+            -webkit-mask-image: linear-gradient(to bottom, #000 78%, transparent 100%);
+            mask-image: linear-gradient(to bottom, #000 78%, transparent 100%);
+        }
+
+        /* ── PROBLEM ── */
+        .split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 4.5rem; }
+        .prose p { color: var(--text-secondary); max-width: 60ch; }
+        .prose p + p { margin-top: 1rem; }
+        .hyps { display: flex; flex-direction: column; gap: 2px; }
+        .hyp {
+            display: grid; grid-template-columns: 3.25rem minmax(0, 1fr); gap: 1.25rem;
+            background: var(--bg-card); padding: 1.6rem 1.75rem;
+            border-left: 2px solid var(--gold);
+        }
+        .hyp-tag { font-family: 'Poppins', sans-serif; font-size: 1.37rem; line-height: 1; color: var(--gold); padding-top: 0.2rem; font-weight: 600; }
+        .hyp p { color: var(--text-primary); font-size: 0.98rem; }
+        .hyp small { display: block; font-size: 0.8rem; color: var(--text-dim); margin-top: 0.5rem; }
+
+        /* ── PROCESS ── */
+        .steps {
+            display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+            border-top: 1px solid var(--border-strong);
+        }
+        .step { padding: 1.5rem 1.5rem 0 0; position: relative; }
+        .step::before {
+            content: ''; position: absolute; top: -4px; left: 0;
+            width: 7px; height: 7px; background: var(--gold);
+        }
+        .step-no { font-family: 'Poppins', sans-serif; font-size: 1.87rem; line-height: 1; color: var(--gold); font-weight: 600; }
+        .step h3 { font-size: calc(1.45rem * var(--display-scale) + 0.14rem); margin: 0.5rem 0 0.6rem; color: var(--text-primary); }
+        .step p { font-size: 0.88rem; color: var(--text-secondary); line-height: 1.6; }
+        .step .out { margin-top: 0.9rem; padding-top: 0.9rem; border-top: 1px solid var(--border); color: var(--text-primary); }
+        .step .out b { display: block; font-size: var(--label-size); letter-spacing: var(--label-tracking); text-transform: uppercase; color: var(--text-dim); font-weight: 600; margin-bottom: 0.2rem; }
+        .step a { color: var(--gold); text-decoration: none; border-bottom: 1px solid var(--border-strong); }
+        .role-note { margin-top: 3.5rem; max-width: 70ch; color: var(--text-secondary); border-left: 2px solid var(--border-strong); padding-left: 1.25rem; }
+
+        /* ── COMPETITOR TABLE ── */
+        .table-scroll { overflow-x: auto; }
+        .cmp { width: 100%; min-width: 880px; border-collapse: collapse; font-size: 0.88rem; }
+        .cmp th {
+            text-align: left; vertical-align: bottom;
+            font-size: var(--label-size); font-weight: 600;
+            letter-spacing: var(--label-tracking); text-transform: uppercase;
+            color: var(--text-dim);
+            padding: 0 1.25rem 0.8rem 0; border-bottom: 1px solid var(--border-strong);
+        }
+        .cmp td { vertical-align: top; padding: 1.25rem 1.25rem 1.25rem 0; border-bottom: 1px solid var(--border); color: var(--text-secondary); line-height: 1.6; }
+        .cmp td:first-child { color: var(--text-primary); font-weight: 600; white-space: nowrap; }
+        .cmp col.c-brand { width: 15%; } .cmp col.c-cat { width: 15%; } .cmp col.c-tone { width: 24%; }
+        .cat { display: flex; align-items: center; gap: 0.7rem; }
+        .cat b { font-family: 'Poppins', sans-serif; font-weight: 600; font-size: 1.08rem; line-height: 1; color: var(--text-primary); width: 1.6rem; }
+        .cat i { display: block; height: 8px; background: var(--gold); border-radius: 0 2px 2px 0; }
+        .table-note { font-size: 0.88rem; color: var(--text-secondary); max-width: 74ch; margin-top: 1.5rem; }
+
+        .takeaways { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; margin-top: 1.5rem; }
+        .takeaways li { background: var(--bg-card); padding: 1.6rem 1.75rem; border-top: 2px solid var(--gold); }
+        .takeaways h4 { font-size: calc(1.3rem * var(--display-scale) + 0.16rem); margin-bottom: 0.5rem; color: var(--text-primary); }
+        .takeaways p { font-size: 0.88rem; color: var(--text-secondary); line-height: 1.6; }
+
+        /* ── INTERVIEW SEGMENTS ── */
+        .segments { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; }
+        .segment { background: var(--bg-card); padding: 1.5rem 1.75rem; }
+        .segment h4 { font-size: calc(1.3rem * var(--display-scale) + 0.16rem); color: var(--text-primary); }
+        .segment p { font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.15rem; }
+        .dots { display: flex; gap: 6px; margin-top: 1rem; }
+        .dots i { width: 12px; height: 12px; border-radius: 50%; background: var(--gold); }
+        .dots i.off { background: transparent; border: 1px solid var(--border-strong); }
+        .fine { font-size: 0.82rem; color: var(--text-dim); margin-top: 1rem; max-width: 74ch; }
+
+        /* ── PERSONAS ── */
+        .personas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; }
+        .persona { background: var(--bg-card); padding: 2.25rem; }
+        .persona-top { display: flex; gap: 1.25rem; align-items: center; }
+        .avatar {
+            flex: none; width: 64px; height: 64px; border-radius: 50%;
+            border: 1px solid var(--border-strong);
+            display: flex; align-items: center; justify-content: center;
+            font-family: 'Poppins', sans-serif; font-size: 1.22rem; color: var(--gold);
+            font-weight: 600;
+        }
+        .persona h4 { font-size: calc(1.9rem * var(--display-scale) + 0.1rem); color: var(--text-primary); }
+        .persona-type { font-size: 0.85rem; color: var(--gold); }
+        .persona-meta { font-size: 0.82rem; color: var(--text-dim); margin-top: 0.1rem; }
+        .persona blockquote {
+            font-size: 1.2rem; line-height: 1.45; color: var(--text-primary);
+            margin: 1.6rem 0 1.1rem; padding-left: 1.1rem; border-left: 2px solid var(--gold);
+        }
+        .persona-bg { font-size: 0.9rem; color: var(--text-secondary); }
+        .persona-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.75rem; margin-top: 1.75rem; }
+        .persona-foot { margin-top: 1.75rem; padding-top: 1.5rem; border-top: 1px solid var(--border); display: grid; gap: 1.1rem; }
+        .follows { font-size: 0.85rem; color: var(--text-secondary); line-height: 1.6; }
+        .follows b { color: var(--text-primary); font-weight: 600; }
+
+        /* ── JOURNEY ── */
+        .tabs { display: flex; flex-wrap: wrap; gap: 0; border-bottom: 1px solid var(--border-strong); }
+        .tabs button {
+            font-family: var(--font-body); font-size: 0.9rem; font-weight: 600;
+            color: var(--text-secondary); background: transparent;
+            border: none; border-bottom: 2px solid transparent; margin-bottom: -1px;
+            padding: 0.8rem 1.5rem 0.8rem 0; margin-right: 1.5rem; cursor: pointer;
+            transition: color 0.2s;
+        }
+        .tabs button:hover { color: var(--text-primary); }
+        .tabs button[aria-selected="true"] { color: var(--gold); border-bottom-color: var(--gold); }
+        html:not(.js) .tabs { display: none; }
+        html.js .journey[hidden] { display: none; }
+        .journey { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; margin-top: 1.5rem; }
+        .journey-title { display: none; grid-column: 1 / -1; color: var(--gold); font-size: 0.95rem; font-weight: 600; margin-top: 1.5rem; }
+        html:not(.js) .journey-title { display: block; }
+        .period { background: var(--bg-card); padding: 1.5rem; display: flex; flex-direction: column; }
+        .period > h4 { font-size: calc(1.5rem * var(--display-scale) + 0.14rem); color: var(--gold); padding-bottom: 0.8rem; border-bottom: 1px solid var(--border); }
+        .moment { padding: 1.1rem 0; }
+        .moment + .moment { border-top: 1px dashed var(--border); }
+        .moment h5 { font-family: var(--font-body); font-size: 0.92rem; font-weight: 600; color: var(--text-primary); margin-bottom: 0.35rem; }
+        .moment p { font-size: 0.85rem; color: var(--text-secondary); line-height: 1.6; }
+        .moment .chips { margin-top: 0.7rem; }
+        .goal { margin-top: auto; padding-top: 1rem; border-top: 1px solid var(--border); }
+        .goal .dash-list li { font-size: 0.85rem; color: var(--text-primary); }
+
+        /* ── DECISION FLOWS ── */
+        .flows { display: flex; flex-direction: column; gap: 2px; }
+        .flow { background: var(--bg-card); padding: 1.6rem 1.75rem; display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 2rem; }
+        .flow h4 { font-size: calc(1.5rem * var(--display-scale) + 0.14rem); color: var(--text-primary); margin-bottom: 0.5rem; }
+        .flow-meta { font-size: 0.83rem; color: var(--text-secondary); line-height: 1.6; }
+        .flow-meta b { color: var(--text-dim); font-weight: 600; }
+        .flow ol { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 2.25rem; }
+        .flow ol li { position: relative; font-size: 0.86rem; color: var(--text-secondary); line-height: 1.6; padding-top: 0.9rem; border-top: 1px solid var(--border-strong); }
+        .flow ol li b { display: block; color: var(--gold); font-weight: 600; font-size: 0.82rem; margin-bottom: 0.25rem; }
+        .flow ol li + li::before {
+            content: ''; position: absolute; top: -5px; left: -1.45rem;
+            width: 8px; height: 8px; border-top: 1px solid var(--gold); border-right: 1px solid var(--gold);
+            transform: rotate(45deg);
+        }
+
+        /* ── FINDINGS ── */
+        .findings { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 4rem; counter-reset: f; }
+        .findings li {
+            counter-increment: f; position: relative;
+            padding: 1.4rem 0 1.4rem 3rem; border-top: 1px solid var(--border);
+            color: var(--text-secondary); font-size: 0.95rem;
+        }
+        .findings li::before {
+            content: counter(f); position: absolute; left: 0; top: 1.25rem;
+            font-family: 'Poppins', sans-serif; font-size: 1.22rem; line-height: 1; color: var(--gold);
+            font-weight: 600;
+        }
+
+        /* ── SURVEY CHARTS ── */
+        .keyfacts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; margin-bottom: 2px; }
+        .keyfact { background: var(--bg-card); padding: 1.5rem 1.75rem; display: flex; align-items: baseline; gap: 1rem; }
+        .keyfact b { font-family: 'Poppins', sans-serif; font-weight: 600; font-size: 1.87rem; line-height: 1; color: var(--text-primary); }
+        .keyfact span { font-size: 0.88rem; color: var(--text-secondary); line-height: 1.5; }
+        .charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; }
+        .chart { background: var(--bg-card); padding: 2rem 2rem 1.75rem; }
+        .chart h4 { font-size: calc(1.45rem * var(--display-scale) + 0.14rem); color: var(--text-primary); }
+        .chart-sub { font-size: 0.8rem; color: var(--text-dim); margin: 0.2rem 0 1.4rem; }
+        .bars { display: flex; flex-direction: column; gap: 0.7rem; }
+        .bars li { display: grid; grid-template-columns: minmax(0, 12.5rem) minmax(0, 1fr) 3.4rem; align-items: center; gap: 0.9rem; }
+        .bars .n { font-size: 0.85rem; color: var(--text-secondary); line-height: 1.35; }
+        .bars .t { display: block; height: 10px; border-left: 1px solid var(--border-strong); }
+        .bars .f { display: block; height: 100%; background: var(--gold); border-radius: 0 3px 3px 0; }
+        .bars .v { font-size: 0.85rem; font-weight: 600; color: var(--text-primary); text-align: right; font-variant-numeric: tabular-nums; }
+        .bars li:hover .f { background: var(--gold-light); }
+        .bars li:hover .n { color: var(--text-primary); }
+
+        /* ── DIRECTION ── */
+        .pairs { border-top: 1px solid var(--border-strong); }
+        .pair { display: grid; grid-template-columns: minmax(0, 1fr) 2.5rem minmax(0, 1fr); gap: 1.5rem; padding: 1.75rem 0; border-bottom: 1px solid var(--border); align-items: start; }
+        .pair-head { padding: 0 0 0.8rem; border-bottom: 1px solid var(--border-strong); }
+        .pair-head div { font-size: var(--label-size); font-weight: 600; letter-spacing: var(--label-tracking); text-transform: uppercase; color: var(--text-dim); }
+        .pair .ev { font-size: 0.92rem; color: var(--text-secondary); }
+        .pair .ev small { display: block; font-size: 0.78rem; color: var(--text-dim); margin-top: 0.4rem; }
+        .pair .arrow { color: var(--gold); padding-top: 0.2rem; font-size: 0.85rem; }
+        .pair .dir h4 { font-size: calc(1.5rem * var(--display-scale) + 0.14rem); color: var(--text-primary); margin-bottom: 0.35rem; }
+        .pair .dir p { font-size: 0.92rem; color: var(--text-secondary); }
+        .handoff { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 4.5rem; margin-top: 4.5rem; }
+        .handoff h3:not(.small-head) { font-size: calc(1.7rem * var(--display-scale) + 0.12rem); margin-bottom: 0.8rem; }
+
+        /* ── LEARNINGS ── */
+        .learn { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 4.5rem; }
+        .learn h3 { font-size: calc(1.7rem * var(--display-scale) + 0.12rem); margin-bottom: 1.25rem; }
+        .lessons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; }
+        .lessons li { background: var(--bg-card); padding: 1.4rem 1.6rem; }
+        .lessons h4 { font-family: var(--font-body); font-size: 0.98rem; font-weight: 600; letter-spacing: 0; line-height: 1.45; color: var(--text-primary); margin-bottom: 0.3rem; }
+        .lessons p { font-size: 0.87rem; color: var(--text-secondary); line-height: 1.6; }
+        .closing {
+            margin-top: 4.5rem; padding: 2.5rem 0 0; border-top: 1px solid var(--border-strong);
+            font-family: var(--font-display); font-weight: 500;
+            font-size: calc(clamp(1.7rem, 3.2vw, 2.7rem) * var(--display-scale) + 0.1rem);
+            letter-spacing: var(--display-tracking);
+            line-height: 1.15; color: var(--text-primary); max-width: 30ch;
+        }
+
+        .cta-row { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 2.75rem; }
+        .btn-primary, .btn-outline {
+            display: inline-flex; align-items: center; gap: 0.6rem;
+            padding: 0.9rem 1.75rem;
+            font-family: var(--font-body); font-size: 0.82rem; font-weight: 700;
+            letter-spacing: 0.12em; text-transform: uppercase; text-decoration: none;
+            transition: box-shadow 0.3s ease, transform 0.2s ease, background 0.3s ease, border-color 0.3s ease;
+        }
+        .btn-primary { background: var(--gold); color: var(--bg-deep); }
+        .btn-primary:hover { opacity: 0.85; }
+        .btn-outline { color: var(--gold); border: 1px solid var(--border-strong); }
+        .btn-outline:hover { background: rgba(0,0,0,0.08); border-color: var(--gold); }
+
+        /* ── FOOTER (same as index.html) ── */
+        footer { background: var(--bg-deep); border-top: 1px solid var(--border); }
+        .footer-container { max-width: 1280px; margin: 0 auto; padding: 5rem 2rem 0; }
+        .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 4rem; padding-bottom: 3rem; border-bottom: 1px solid var(--border); }
+        .footer-brand h3 { font-family: 'Poppins', sans-serif; font-weight: 600; font-size: 1.15rem; letter-spacing: -0.01em; line-height: 1.2; color: var(--gold); margin-bottom: 1rem; }
+        .footer-brand p { font-size: 0.9rem; color: var(--text-secondary); line-height: 1.75; font-style: italic; max-width: 340px; }
+        .footer-col h4 { font-family: var(--font-body); font-size: var(--label-size); font-weight: 600; letter-spacing: var(--label-tracking); text-transform: uppercase; color: var(--text-dim); margin-bottom: 1.5rem; line-height: 1.5; }
+        .footer-links { display: flex; flex-direction: column; gap: 0.75rem; }
+        .footer-links a { display: flex; align-items: center; gap: 0.6rem; font-size: 0.87rem; color: var(--text-secondary); text-decoration: none; transition: color 0.2s; }
+        .footer-links a:hover { color: var(--gold); }
+        .footer-links i { color: var(--gold-dim); font-size: 0.85rem; }
+        .footer-socials { display: flex; gap: 1rem; }
+        .social-icon { width: 40px; height: 40px; border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; color: var(--text-secondary); text-decoration: none; font-size: 16px; transition: border-color 0.2s, color 0.2s; }
+        .social-icon:hover { border-color: var(--gold); color: var(--gold); }
+        .footer-bottom { padding: 1.5rem 0; display: flex; justify-content: space-between; align-items: center; }
+        .footer-bottom p { font-size: 0.78rem; color: var(--text-dim); letter-spacing: 0.06em; }
+
+
+        /* ── DESIGN THINKING ADDITIONS ── */
+        .step-sub { font-size: 0.82rem; color: var(--gold); margin: -0.35rem 0 0.6rem; }
+        .step.is-next::before { background: var(--bg-deep); border: 1px solid var(--gold); }
+        .step.is-next .step-no { color: var(--gold-dim); }
+        .dt-legend { display: flex; flex-wrap: wrap; gap: 0.5rem 1.75rem; margin-top: 2.25rem; font-size: 0.82rem; color: var(--text-dim); }
+        .dt-legend span { display: inline-flex; align-items: center; gap: 0.55rem; }
+        .dt-legend i { width: 7px; height: 7px; background: var(--gold); display: inline-block; }
+        .dt-legend i.next { background: transparent; border: 1px solid var(--gold); }
+        .sub.first { margin-top: 0; }
+
+        .insight-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 4rem; }
+        .insight-groups .findings { grid-template-columns: 1fr; margin-top: 0.75rem; }
+        .insight-groups .small-head { margin-top: 1.5rem; }
+
+        .hmw .hyp { grid-template-columns: 4.6rem minmax(0, 1fr); align-items: start; }
+        .hmw .hyp-tag { font-size: 1.35rem; padding-top: 0.15rem; white-space: nowrap; }
+        .hmw .hyp p { font-size: 1.02rem; }
+        .hmw-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; }
+        .hmw-grid .hyp:last-child:nth-child(odd) { grid-column: 1 / -1; }
+
+        .hmw-ref { display: inline-block; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.1em; color: var(--gold); border: 1px solid var(--border-strong); padding: 0 0.45rem; margin-bottom: 0.5rem; }
+
+        .proto { display: grid; grid-template-columns: minmax(0, 1fr) 300px minmax(0, 1fr); gap: 3.5rem; align-items: start; }
+        .proto-phone { position: relative; }
+        .proto-phone img { width: 100%; height: auto; -webkit-mask-image: linear-gradient(to bottom, #000 90%, transparent 100%); mask-image: linear-gradient(to bottom, #000 90%, transparent 100%); }
+        .pin {
+            position: absolute; right: -14px; transform: translateY(-50%);
+            width: 28px; height: 28px; border-radius: 50%;
+            background: var(--gold); color: var(--bg-deep);
+            font-family: 'Poppins', sans-serif; font-size: 0.76rem; line-height: 28px; text-align: center;
+            box-shadow: 0 0 0 4px var(--bg-deep);
+            font-weight: 600;
+        }
+        .pins { counter-reset: pin; display: flex; flex-direction: column; }
+        .pins li { counter-increment: pin; position: relative; padding: 1.2rem 0 1.2rem 2.75rem; border-top: 1px solid var(--border); }
+        .pins li:last-child { border-bottom: 1px solid var(--border); }
+        .pins li::before {
+            content: counter(pin); position: absolute; left: 0; top: 1.2rem;
+            width: 28px; height: 28px; border-radius: 50%; background: var(--gold); color: var(--bg-deep);
+            font-family: 'Poppins', sans-serif; font-size: 0.76rem; line-height: 28px; text-align: center;
+            font-weight: 600;
+        }
+        .pins p { font-size: 0.9rem; color: var(--text-secondary); line-height: 1.6; }
+        .pins p b { color: var(--text-primary); font-weight: 600; }
+        .pins small { display: block; margin-top: 0.35rem; font-size: 0.78rem; color: var(--gold); }
+
+        .tag { display: inline-block; font-family: 'Poppins', sans-serif; font-size: 0.76rem; letter-spacing: -0.01em; color: var(--gold); margin-bottom: 0.4rem; font-weight: 600; }
+        .next-note { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.82rem; color: var(--text-dim); border: 1px dashed var(--border-strong); padding: 0.35rem 0.8rem; margin-top: 1.25rem; }
+
+        @media (max-width: 1100px) {
+            .proto { grid-template-columns: minmax(0, 1fr) 260px; }
+            .proto > :first-child { grid-column: 1 / -1; }
+        }
+        @media (max-width: 900px) {
+            .insight-groups, .hmw-grid { grid-template-columns: 1fr; }
+            .proto { grid-template-columns: 1fr; gap: 2.5rem; }
+            .proto-phone { max-width: 250px; margin: 0 auto; }
+        }
+        @media (max-width: 640px) {
+            .hmw .hyp { grid-template-columns: 1fr; }
+        }
+
+        /* ── HERO LOAD (the page's one orchestrated motion) ── */
+        @media (prefers-reduced-motion: no-preference) {
+            html.js .hero-text > *, html.js .phone { animation: rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) both; }
+            html.js .hero-text > :nth-child(2) { animation-delay: 0.05s; }
+            html.js .hero-text > :nth-child(3) { animation-delay: 0.1s; }
+            html.js .hero-text > :nth-child(4) { animation-delay: 0.18s; }
+            html.js .hero-text > :nth-child(5) { animation-delay: 0.26s; }
+            html.js .phone { animation-delay: 0.3s; }
+            @keyframes rise { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
+        }
+        @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+        /* ── RESPONSIVE ── */
+        @media (max-width: 1100px) {
+            .nav-links { display: none; }
+            #menu-toggle { display: flex; align-items: center; justify-content: center; }
+            .nav-right { gap: 0.75rem; }
+            .steps { grid-template-columns: 1fr; border-top: none; border-left: 1px solid var(--border-strong); }
+            .step { padding: 0 0 2.25rem 1.75rem; display: grid; grid-template-columns: 3.5rem minmax(0, 1fr); column-gap: 1rem; }
+            .step:last-child { padding-bottom: 0; }
+            .step::before { top: 0.6rem; left: -4px; }
+            .step-no { grid-row: 1 / span 3; }
+            .step h3 { margin-top: 0.2rem; }
+            .step h3, .step p { grid-column: 2; }
+            .journey { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .flow { grid-template-columns: 1fr; gap: 1.25rem; }
+            .takeaways, .segments, .keyfacts { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 900px) {
+            .wrap { padding: 4.5rem 1.25rem; }
+            .nav-container { padding: 0 1.25rem; }
+            #mobile-nav { padding: 0.5rem 1.25rem 1rem; }
+            .hero-grid { grid-template-columns: 1fr; gap: 0; padding: 2.25rem 1.25rem 0; }
+            .hero-text { padding-bottom: 2.5rem; }
+            .back-link { margin-bottom: 2.25rem; }
+            .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .facts > div { padding-bottom: 0.4rem; }
+            .phone { max-width: 250px; margin: 0 auto; }
+            .split, .handoff, .learn { grid-template-columns: 1fr; gap: 2.5rem; }
+            .personas, .charts, .findings, .lessons { grid-template-columns: 1fr; }
+            .persona { padding: 1.75rem 1.5rem; }
+            .pair { grid-template-columns: 1fr; gap: 0.6rem; }
+            .pair .arrow { transform: rotate(90deg); width: 1rem; padding: 0; }
+            .pair-head { display: none; }
+            .footer-container { padding: 4rem 1.25rem 0; }
+            .footer-grid { grid-template-columns: 1fr; gap: 2.5rem; }
+            .footer-bottom { flex-direction: column; gap: 0.5rem; text-align: center; }
+            .scrollToTop { right: 1.25rem; bottom: 1.25rem; }
+        }
+        @media (max-width: 640px) {
+            .journey, .persona-cols { grid-template-columns: 1fr; }
+            .flow ol { grid-auto-flow: row; gap: 1rem; }
+            .flow ol li + li::before { display: none; }
+            .bars li { grid-template-columns: minmax(0, 1fr) 3.4rem; row-gap: 0.25rem; }
+            .bars .n { grid-column: 1 / -1; }
+            .chart { padding: 1.5rem 1.25rem; }
+            .hyp { grid-template-columns: 1fr; gap: 0.5rem; padding: 1.4rem 1.25rem; }
+            .tabs button { margin-right: 0.75rem; padding-right: 0.75rem; }
+        }
+
+        /* ── AD VIEWABILITY ADDITIONS ── */
+        .hero-results { align-self: center; display: grid; gap: 2px; margin-bottom: 4.5rem; }
+        .hero-results div { background: var(--bg-card); padding: 1.75rem 2rem; }
+        .hero-results b { display: block; font-size: 3rem; font-weight: 600; line-height: 1; letter-spacing: -0.02em; color: var(--text-primary); }
+        .hero-results span { display: block; margin-top: 0.6rem; font-size: 0.88rem; color: var(--text-secondary); line-height: 1.5; }
+        .causes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; }
+        .causes .hyp { grid-template-columns: 2.5rem minmax(0, 1fr); }
+        .objectives { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 4rem; }
+        .shots { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1.5rem; align-items: start; margin-top: 1.5rem; }
+        .shots img { width: 100%; height: auto; border: 1px solid var(--border); }
+        .shots figcaption { font-size: 0.82rem; color: var(--text-secondary); margin-top: 0.6rem; line-height: 1.5; }
+        .shots figcaption b { display: block; color: var(--text-primary); font-weight: 600; }
+        .shots .good figcaption b::after { content: ' ↑'; }
+        .shots .poor figcaption b::after { content: ' ↓'; }
+        .bars .f.hi { background: var(--text-dim); }
+        .prio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; }
+        .prio .hyp { grid-template-columns: 2.75rem minmax(0, 1fr); }
+        .sprint { min-width: 640px; }
+        .sprint th:not(:first-child), .sprint td:not(:first-child) { text-align: center; padding-right: 0.5rem; }
+        .sprint td.on::after { content: ''; display: block; height: 8px; background: var(--gold); margin: 0.45rem 0.25rem 0; }
+        .cmp td ul.dash-list li { font-size: 0.86rem; }
+        .charts > .chart { min-width: 0; }
+        .steps.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+        .keyfacts.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        @media (max-width: 1100px) {
+            .shots { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+            .prio { grid-template-columns: 1fr; }
+            .steps.four, .keyfacts.two { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 900px) {
+            .hero-results { margin-bottom: 2.5rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .causes, .objectives { grid-template-columns: 1fr; }
+            .shots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        @media (max-width: 640px) {
+            .hero-results { grid-template-columns: 1fr; }
+            .hero-results b { font-size: 2.4rem; }
+        }
+
+        /* ── RESTAURANT DASHBOARD ADDITIONS ── */
+        .shot { margin: 0; }
+        .shot img { width: 100%; height: auto; display: block; border: 1px solid var(--border); background: #fff; }
+        .shot figcaption { font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.75rem; line-height: 1.6; max-width: 70ch; }
+        .shot figcaption b { color: var(--text-primary); font-weight: 600; }
+        .shot-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.5rem 2rem; }
+        .shot-grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .feature { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 3.5rem; align-items: start; padding: 3rem 0; border-top: 1px solid var(--border); }
+        .feature:last-of-type { border-bottom: 1px solid var(--border); }
+        .feature h3 { font-size: 1.25rem; color: var(--text-primary); margin: 0.35rem 0 0.75rem; }
+        .feature p { color: var(--text-secondary); font-size: 0.95rem; }
+        .feature p + p { margin-top: 0.75rem; }
+        .feature .dash-list { margin-top: 1rem; }
+        .hero-cover { align-self: center; margin-bottom: 4.5rem; }
+        .hero-cover img { width: 100%; height: auto; display: block; }
+        .tactics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 4rem; counter-reset: f; }
+        .type-scale { display: grid; grid-template-columns: minmax(0, 1fr) 370px; gap: 3rem; align-items: start; }
+        .feature.stack { grid-template-columns: 1fr; gap: 2rem; }
+        .feature.stack > div:first-child { max-width: 70ch; }
+        @media (max-width: 900px) {
+            .shot-grid, .shot-grid.three, .feature, .tactics, .type-scale { grid-template-columns: 1fr; }
+            .feature { gap: 1.5rem; }
+            .hero-cover { margin-bottom: 2.5rem; }
+        }
+
+        /* ── HUB OF MEDIA ADDITIONS ── */
+        .streams { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; }
+        .stream { background: var(--bg-card); padding: 1.75rem 2rem; }
+        .stream.mine { background: var(--bg-deep); border: 1px solid var(--text-primary); }
+        .stream h3 { font-size: 1.1rem; margin: 0.4rem 0 0.6rem; }
+        .stream p { font-size: 0.9rem; color: var(--text-secondary); }
+        .stream .tag { margin-bottom: 0; }
+        .groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; }
+        .group { background: var(--bg-card); padding: 1.75rem 2rem; }
+        .group h4 { font-size: 1.05rem; margin-bottom: 0.75rem; }
+        .results td.num { white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--text-primary); }
+        .pass { display: inline-block; width: 64px; height: 6px; background: var(--border); vertical-align: middle; margin-right: 0.5rem; }
+        .pass i { display: block; height: 100%; background: var(--gold); }
+        .pass.zero i { background: transparent; }
+        .feature > .shot { max-width: 340px; }
+        .figs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem; align-items: start; }
+        @media (max-width: 900px) {
+            .streams, .groups { grid-template-columns: 1fr; }
+            .figs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+
+        /* ── CMS V.5 ADDITIONS ── */
+        .types { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; }
+        .type { background: var(--bg-card); padding: 1.75rem 2rem; }
+        .type h3 { font-size: 1.15rem; margin: 0.4rem 0 0.6rem; }
+        .type p { font-size: 0.9rem; color: var(--text-secondary); }
+        .type a { color: var(--text-primary); }
+        .scores li { display: grid; grid-template-columns: minmax(0, 1fr) 6rem 3rem; gap: 1rem; align-items: center; padding: 0.85rem 0; border-top: 1px solid var(--border); font-size: 0.92rem; color: var(--text-secondary); }
+        .scores li:last-child { border-bottom: 1px solid var(--border); }
+        .scores .t { display: block; height: 6px; background: var(--border); }
+        .scores .f { display: block; height: 100%; background: var(--gold); }
+        .scores .v { text-align: right; font-weight: 600; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+        .wide-shot { margin-top: 2rem; }
+        .ba { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem; margin-top: 2rem; }
+        .ptable td:first-child { white-space: normal; font-weight: 500; }
+        .feature > .shot { max-width: none; }
+        @media (max-width: 900px) {
+            .types, .ba { grid-template-columns: 1fr; }
+            .scores li { grid-template-columns: minmax(0, 1fr) 4rem 2.75rem; }
+        }
+    </style>
+</head>
+<body id="top">
+
+    <a class="scrollToTop" href="#top" aria-label="Scroll to top">
+        <i class="fa fa-angle-up" aria-hidden="true"></i>
+    </a>
+
+    <!-- HEADER -->
+    <header class="site-header">
+        <div class="nav-container">
+            <a href="index.html" class="nav-brand" aria-label="Khanadech Khongsombhatt, home">KK</a>
+
+            <div class="nav-right">
+                <nav aria-label="Sections of this case study">
+                    <ul class="nav-links">
+                        <li><a href="#overview">Overview</a></li>
+                        <li><a href="#process">Process</a></li>
+                        <li><a href="#news">News</a></li>
+                        <li><a href="#novel">Novel</a></li>
+                        <li><a href="#podcast">Podcast</a></li>
+                        <li><a href="#learnings">Learnings</a></li>
+                    </ul>
+                </nav>
+                <button id="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Open menu">
+                    <i class="fa fa-bars" aria-hidden="true"></i>
+                </button>
+            </div>
+
+            <div id="mobile-nav">
+                <ul>
+                    <li><a href="#overview">Overview</a></li>
+                    <li><a href="#process">Process</a></li>
+                    <li><a href="#news">News</a></li>
+                    <li><a href="#novel">Novel</a></li>
+                    <li><a href="#podcast">Podcast</a></li>
+                    <li><a href="#learnings">Learnings</a></li>
+                    <li><a href="index.html#mu-portfolio">Back to Key Initiatives</a></li>
+                </ul>
+            </div>
+        </div>
+    </header>
+
+    <main>
+
+        <!-- HERO -->
+        <section class="case-hero">
+            <div class="hero-grid" style="grid-template-columns:minmax(0, 1fr) minmax(0, 520px);">
+                <div class="hero-text">
+                    <a href="index.html#mu-portfolio" class="back-link">
+                        <i class="fas fa-arrow-left" aria-hidden="true" style="font-size:11px;"></i>
+                        Key Initiatives
+                    </a>
+                    <p class="hero-kicker">Internal tool UX case study, Thairath Online</p>
+                    <h1 class="hero-title">CMS V.5</h1>
+                    <p class="hero-lede">
+                        Every Thairath Online story, novel and podcast is published through an in-house content management system. For the move to CMS V.5, I studied how editors actually work in it, scored their pain points and redesigned the screens with them.
+                    </p>
+                    <dl class="facts">
+                        <div>
+                            <dt>Role</dt>
+                            <dd>UX Designer</dd>
+                        </div>
+                        <div>
+                            <dt>Year</dt>
+                            <dd>2024</dd>
+                        </div>
+                        <div>
+                            <dt>Approach</dt>
+                            <dd>User flows, pain-point scoring, concept testing, two design revisions</dd>
+                        </div>
+                        <div>
+                            <dt>Product</dt>
+                            <dd><a href="https://ncs.thairath.co.th/" target="_blank" rel="noopener">ncs.thairath.co.th</a></dd>
+                        </div>
+                    </dl>
+                </div>
+
+                <figure class="hero-cover">
+                    <img src="assets/images/cms-v5/news-image-upload.webp" width="1020" height="540" alt="Proposed CMS V.5 photo upload layout, annotated with the changes: resize on upload, upload per section, an upload counter, select all and watermark options.">
+                </figure>
+            </div>
+        </section>
+
+        <div class="gold-divider"></div>
+
+        <!-- OVERVIEW -->
+        <section id="overview" class="band-dark">
+            <div class="wrap">
+                <div class="split">
+                    <div>
+                        <span class="label">Overview</span>
+                        <h2 class="title">A newsroom tool that slows the newsroom down</h2>
+                        <div class="prose" style="margin-top:1.5rem;">
+                            <p>Editors, SEO writers and the social team publish all day in the CMS. Small frictions, like a format that sticks, a cover image that can only be added after saving, or a photo count done by hand, repeat every working day.</p>
+                            <p>The new CMS V.5 was a chance to fix them, one content type at a time.</p>
+                        </div>
+                    </div>
+                    <div>
+                        <h3 class="small-head" style="margin-bottom:1rem;">Objective and goals</h3>
+                        <div class="hyps">
+                            <div class="hyp"><span class="hyp-tag" aria-hidden="true">01</span><div><p><b>Understand the users.</b> Learn how editors create and edit each type of content, and find the pain points.</p></div></div>
+                            <div class="hyp"><span class="hyp-tag" aria-hidden="true">02</span><div><p><b>Make them happier with the CMS.</b> Raise satisfaction with CMS V.5.</p></div></div>
+                            <div class="hyp"><span class="hyp-tag" aria-hidden="true">03</span><div><p><b>Make content work efficient.</b> Help each content type get from draft to published as smoothly as possible.</p></div></div>
+                        </div>
+                    </div>
+                </div>
+
+                <h3 class="sub">Three content types</h3>
+                <div class="types">
+                    <div class="type"><span class="tag">01</span><h3><a href="#news" style="text-decoration:none;">News &amp; Article</a></h3><p>Writing, publishing, snippets, news photos and the text-on-image tool.</p></div>
+                    <div class="type"><span class="tag">02</span><h3><a href="#novel" style="text-decoration:none;">Novel</a></h3><p>Adding novels and their episodes, with broadcast and publishing details.</p></div>
+                    <div class="type"><span class="tag">03</span><h3><a href="#podcast" style="text-decoration:none;">Podcast</a></h3><p>Shows, episodes and the podcast home page&#39;s popular tracks and recommendations.</p></div>
+                </div>
+            </div>
+        </section>
+
+        <div class="gold-divider"></div>
+
+        <!-- PROCESS -->
+        <section id="process" class="band-deep">
+            <div class="wrap">
+                <div class="head">
+                    <span class="label">UX process</span>
+                    <h2 class="title">Design with the editors, then check with them</h2>
+                    <p class="lede">The same loop ran for each content type: map how people work today, redesign, put the redesign in front of them, and revise.</p>
+                </div>
+                <ol class="steps">
+                    <li class="step"><span class="step-no">01</span><h3>Gather requirements</h3><p>Mapped, step by step, how editors create each type of content today.</p><p class="out"><b>Output</b>User flows and current-state screens</p></li>
+                    <li class="step"><span class="step-no">02</span><h3>Score the pain</h3><p>Had users rate each area out of 5 and logged every problem, marked as a system or experience issue.</p><p class="out"><b>Output</b>Problem and suggestion tables</p></li>
+                    <li class="step"><span class="step-no">03</span><h3>Revise (Rev.1)</h3><p>Redesigned the dashboards and forms around the problems found.</p><p class="out"><b>Output</b>Annotated Rev.1 screens</p></li>
+                    <li class="step"><span class="step-no">04</span><h3>Concept testing</h3><p>Walked users through Rev.1 screen by screen and collected scores and comments.</p><p class="out"><b>Output</b>Scores per screen</p></li>
+                    <li class="step"><span class="step-no">05</span><h3>Revise (Rev.2)</h3><p>Kept what worked, changed what didn&#39;t, and handed over for UI, development and QA.</p><p class="out"><b>Output</b>Rev.2 change list</p></li>
+                </ol>
+                <p class="role-note">Next step after Rev.2: UI, development and QA, launch, then interviews and usability testing on the live CMS.</p>
+            </div>
+        </section>
+
+        <div class="gold-divider"></div>
+
+        <!-- NEWS -->
+        <section id="news" class="band-dark">
+            <div class="wrap">
+                <div class="head">
+                    <span class="label">01 News &amp; Article</span>
+                    <h2 class="title">Where writing a story gets stuck</h2>
+                    <p class="lede">I mapped three flows editors use to write a story and found they work in different orders: most write the body first and the headline later, some draft in Google Docs first. The CMS has to allow all of them.</p>
+                </div>
+
+                <div class="feature">
+                    <div>
+                        <span class="small-head">Satisfaction by area</span>
+                        <ul class="scores">
+                            <li><span>Writing content</span><span class="t" aria-hidden="true"><span class="f" style="width:80%"></span></span><span class="v">4/5</span></li>
+                            <li><span>Publishing</span><span class="t" aria-hidden="true"><span class="f" style="width:80%"></span></span><span class="v">4/5</span></li>
+                            <li><span>Snippets</span><span class="t" aria-hidden="true"><span class="f" style="width:80%"></span></span><span class="v">4/5</span></li>
+                            <li><span>Text on image</span><span class="t" aria-hidden="true"><span class="f" style="width:73%"></span></span><span class="v">3.66/5</span></li>
+                            <li><span>News photos</span><span class="t" aria-hidden="true"><span class="f" style="width:67%"></span></span><span class="v">3.33/5</span></li>
+                        </ul>
+                        <p class="fine">Users&#39; average scores for each area of the current CMS.</p>
+                    </div>
+                    <figure class="shot">
+                        <img src="assets/images/cms-v5/news-editor.webp" width="935" height="382" loading="lazy" alt="The CMS rich-text toolbar with callouts: the Formats menu sticks, clips need a snippet, social buttons need embeds, embedded HTML is hard to read and tables are hard to use.">
+                        <figcaption><b>Editor toolbar.</b> Five problems in one toolbar. Photo upload, the lowest-scoring area, got the most changes (see the layout at the top of this page).</figcaption>
+                    </figure>
+                </div>
+
+                <h3 class="sub">Problems and what I proposed</h3>
+                <div class="table-scroll">
+                    <table class="cmp ptable" style="min-width:600px;">
+                        <thead><tr><th>Problem</th><th>Suggestion</th></tr></thead>
+                        <tbody>
+                            <tr><td>Formatting gets stuck: after enlarging text, pressing Enter won&#39;t switch back; no H3 for SEO writers</td><td>Heading buttons from H1 to H3, or up to H6</td></tr>
+                            <tr><td>Clips can&#39;t be inserted without a snippet; social links need hand-written embeds</td><td>Insert clips directly; working X, Facebook, Instagram and TikTok buttons</td></tr>
+                            <tr><td>Embedded HTML is hard to read and edit</td><td>Format the HTML in the embed view</td></tr>
+                            <tr><td>Tables are hard to use and look poor</td><td>Usable, styleable tables</td></tr>
+                            <tr><td>Work in progress can be lost</td><td>Auto-save, as in Google Docs</td></tr>
+                            <tr><td>Stories go live as soon as they are added</td><td>A Draft state before publishing</td></tr>
+                            <tr><td>Photos: one-at-a-time settings, wrong upload counts, a header-image workaround, a watermark with no position option</td><td>Resize on upload, multi-select with select all, an upload counter, per-section upload layout, watermark position</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+        </section>
+
+        <div class="gold-divider"></div>
+
+        <!-- NOVEL -->
+        <section id="novel" class="band-deep">
+            <div class="wrap">
+                <div class="head">
+                    <span class="label">02 Novel</span>
+                    <h2 class="title">From a crowded form to a clear dashboard</h2>
+                    <p class="lede">Adding a novel meant saving first just to add a cover, a publish time that silently defaulted to 23:59 when left blank, and an English title nobody knew was needed for the URL.</p>
+                </div>
+
+                <div class="ba">
+                    <figure class="shot">
+                        <img src="assets/images/cms-v5/novel-before.webp" width="950" height="452" loading="lazy" alt="Current novel dashboard with callouts: the author is not shown, few search filters, and many unused actions.">
+                        <figcaption><b>Before.</b> Missing details, few filters, too many actions.</figcaption>
+                    </figure>
+                    <figure class="shot">
+                        <img src="assets/images/cms-v5/novel-rev1.webp" width="950" height="452" loading="lazy" alt="Rev.1 novel dashboard with callouts: fixed search header, separate add buttons, cover image column, publishing status and view-all and delete actions on the table.">
+                        <figcaption><b>Rev.1.</b> Covers, clear status and actions on each row.</figcaption>
+                    </figure>
+                </div>
+
+                <div class="feature" style="margin-top:2.5rem;">
+                    <div>
+                        <span class="small-head">What changed in Rev.1</span>
+                        <ul class="dash-list">
+                            <li><strong>Four tabs</strong> per novel: Dashboard, Content, Setting and History.</li>
+                            <li><strong>Cover first.</strong> Upload the cover before saving.</li>
+                            <li><strong>Grouped fields</strong>: novel details, broadcast details and synopsis.</li>
+                            <li><strong>Publishing settings</strong> moved out of the content form.</li>
+                            <li><strong>History</strong> that highlights every edit in red.</li>
+                            <li><strong>A breadcrumb and a novel card</strong> so editors always know which novel an episode belongs to.</li>
+                        </ul>
+                    </div>
+                    <figure class="shot">
+                        <img src="assets/images/cms-v5/novel-history.webp" width="950" height="452" loading="lazy" alt="Novel history tab: a list of edits and a dialog showing the changed text highlighted in red.">
+                        <figcaption><b>History.</b> See exactly what was edited.</figcaption>
+                    </figure>
+                </div>
+
+                <div class="feature">
+                    <div>
+                        <span class="small-head">Concept testing · 2 editors</span>
+                        <ul class="scores">
+                            <li><span>Novel dashboard</span><span class="t" aria-hidden="true"><span class="f" style="width:90%"></span></span><span class="v">4.5/5</span></li>
+                            <li><span>Novel content, part I</span><span class="t" aria-hidden="true"><span class="f" style="width:100%"></span></span><span class="v">5/5</span></li>
+                            <li><span>Novel content, part II</span><span class="t" aria-hidden="true"><span class="f" style="width:90%"></span></span><span class="v">4.5/5</span></li>
+                            <li><span>Novel setting</span><span class="t" aria-hidden="true"><span class="f" style="width:100%"></span></span><span class="v">5/5</span></li>
+                            <li><span>Episode dashboard</span><span class="t" aria-hidden="true"><span class="f" style="width:90%"></span></span><span class="v">4.5/5</span></li>
+                            <li><span>Episode content</span><span class="t" aria-hidden="true"><span class="f" style="width:100%"></span></span><span class="v">5/5</span></li>
+                            <li><span>Episode setting</span><span class="t" aria-hidden="true"><span class="f" style="width:100%"></span></span><span class="v">5/5</span></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <span class="small-head">Rev.2 changes from the feedback</span>
+                        <ul class="dash-list">
+                            <li>Split broadcast status from publishing status, and add a publish date.</li>
+                            <li>Generate the URL from a novel ID, so no English title is needed.</li>
+                            <li>Remove unused fields (source, gallery) and the delete action, which could break a novel&#39;s structure.</li>
+                            <li>Use tabs inside the content page to shorten it, and add edit notes.</li>
+                            <li>Move tags back to the content page.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="gold-divider"></div>
+
+        <!-- PODCAST -->
+        <section id="podcast" class="band-dark">
+            <div class="wrap">
+                <div class="head">
+                    <span class="label">03 Podcast</span>
+                    <h2 class="title">Three menus become one place</h2>
+                    <p class="lede">Podcast shows, episodes and settings sat in three separate menus. Every episode of every show shared one table, and there was no preview to send to a client before approval.</p>
+                </div>
+
+                <div class="ba">
+                    <figure class="shot">
+                        <img src="assets/images/cms-v5/podcast-menus.webp" width="1050" height="490" loading="lazy" alt="The three podcast menus, shows, episodes and settings, merged into one page with a single table.">
+                        <figcaption><b>Rev.1.</b> Three menus merged into one page.</figcaption>
+                    </figure>
+                    <figure class="shot">
+                        <img src="assets/images/cms-v5/podcast-episodes.webp" width="1050" height="460" loading="lazy" alt="Episode dashboard per show with callouts: a show card, separate tables per show, episode numbers and covers, text status.">
+                        <figcaption><b>Episodes per show.</b> Numbered automatically, with a card for the show.</figcaption>
+                    </figure>
+                </div>
+
+                <div class="feature" style="margin-top:2.5rem;">
+                    <div>
+                        <span class="small-head">Concept testing · 2 editors</span>
+                        <ul class="scores">
+                            <li><span>Podcast dashboard</span><span class="t" aria-hidden="true"><span class="f" style="width:100%"></span></span><span class="v">5/5</span></li>
+                            <li><span>Podcast content</span><span class="t" aria-hidden="true"><span class="f" style="width:100%"></span></span><span class="v">5/5</span></li>
+                            <li><span>Podcast setting</span><span class="t" aria-hidden="true"><span class="f" style="width:80%"></span></span><span class="v">4/5</span></li>
+                            <li><span>Podcast display</span><span class="t" aria-hidden="true"><span class="f" style="width:100%"></span></span><span class="v">5/5</span></li>
+                            <li><span>Episode dashboard</span><span class="t" aria-hidden="true"><span class="f" style="width:90%"></span></span><span class="v">4.5/5</span></li>
+                            <li><span>Episode content</span><span class="t" aria-hidden="true"><span class="f" style="width:90%"></span></span><span class="v">4.5/5</span></li>
+                            <li><span>Episode setting</span><span class="t" aria-hidden="true"><span class="f" style="width:80%"></span></span><span class="v">4/5</span></li>
+                            <li><span>Episode display</span><span class="t" aria-hidden="true"><span class="f" style="width:100%"></span></span><span class="v">5/5</span></li>
+                        </ul>
+                        <p class="fine">Settings scored lowest: both editors wanted them back on the content page so they wouldn&#39;t have to switch tabs.</p>
+                    </div>
+                    <div>
+                        <figure class="shot">
+                        <img src="assets/images/cms-v5/podcast-tracks.webp" width="1040" height="490" loading="lazy" alt="Podcast home settings for popular tracks with callouts: preview and web link in the header, drag and drop to reorder.">
+                        <figcaption><b>Rev.2.</b> Drag and drop to reorder, plus a preview and web link for clients.</figcaption>
+                    </figure>
+                        <ul class="dash-list" style="margin-top:1.25rem;">
+                            <li>Show how many slots are filled, and add tracks only into open slots.</li>
+                            <li>Search by tag and publish date; show the publish date in the table.</li>
+                            <li>Put the body right under the title, add a summary and edit notes.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="gold-divider"></div>
+
+        <!-- LEARNINGS -->
+        <section id="learnings" class="band-deep">
+            <div class="wrap">
+                <div class="learn">
+                    <div>
+                        <span class="label">Learnings</span>
+                        <h3>What I took away</h3>
+                    </div>
+                    <ul class="lessons">
+                        <li><h4>Internal users are still users</h4><p>A newsroom tool deserves the same research as a public product; its users live in it all day.</p></li>
+                        <li><h4>Test the structure, not just the screens</h4><p>Splitting settings into their own tab looked tidy, but editors preferred fewer tabs. Rev.2 moved tags back.</p></li>
+                        <li><h4>Remove before you add</h4><p>Taking out fields nobody used, like source and gallery, made forms shorter without losing anything.</p></li>
+                        <li><h4>One pattern, three content types</h4><p>Dashboard, content, setting and history tabs, plus a breadcrumb, now work the same for novels and podcasts.</p></li>
+                    </ul>
+                </div>
+
+                <div class="cta-row">
+                    <a href="https://ncs.thairath.co.th/" target="_blank" rel="noopener" class="btn-primary">
+                        Visit ncs.thairath.co.th <i class="fas fa-external-link-alt" aria-hidden="true" style="font-size:11px;"></i>
+                    </a>
+                    <a href="index.html#mu-portfolio" class="btn-outline">
+                        <i class="fas fa-arrow-left" aria-hidden="true" style="font-size:11px;"></i> Back to Key Initiatives
+                    </a>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer id="mu-footer">
+        <div class="footer-container">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <h3>Khanadech Khongsombhatt</h3>
+                    <p>"A leader who blends Product Strategy with User Experience to build measurable digital solutions."</p>
+                </div>
+
+                <div class="footer-col">
+                    <h4>Get in Touch</h4>
+                    <ul class="footer-links">
+                        <li><a href="tel:+66830822189"><i class="fa fa-phone" aria-hidden="true"></i>(+66) 830822189</a></li>
+                        <li><a href="mailto:KHANADETKH@HOTMAIL.COM"><i class="fa fa-envelope" aria-hidden="true"></i>KHANADETKH@HOTMAIL.COM</a></li>
+                        <li><a href="https://khanadetkh.github.io" target="_blank" rel="noopener"><i class="fas fa-link" aria-hidden="true"></i>KHANADETKH.GITHUB.IO</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-col">
+                    <h4>Connect</h4>
+                    <div class="footer-socials">
+                        <a href="https://github.com/khanadetkh" target="_blank" rel="noopener" class="social-icon" aria-label="GitHub"><i class="fab fa-github" aria-hidden="true"></i></a>
+                        <a href="https://www.linkedin.com/in/khanadechkh/" target="_blank" rel="noopener" class="social-icon" aria-label="LinkedIn"><i class="fab fa-linkedin-in" aria-hidden="true"></i></a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <p>&copy; 2025 Khanadech Khongsombhatt — Product/UX Portfolio</p>
+                <p style="letter-spacing:0.1em; font-size:0.7rem;">ALL RIGHTS RESERVED</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        (function () {
+
+            /* ── Mobile menu ── */
+            var toggle = document.getElementById('menu-toggle');
+            var mobileNav = document.getElementById('mobile-nav');
+            function closeMenu() { mobileNav.classList.remove('open'); toggle.setAttribute('aria-expanded', 'false'); }
+            toggle.addEventListener('click', function () {
+                var open = mobileNav.classList.toggle('open');
+                toggle.setAttribute('aria-expanded', String(open));
+            });
+            mobileNav.querySelectorAll('a').forEach(function (a) { a.addEventListener('click', closeMenu); });
+
+            /* ── Journey tabs ── */
+            var tabs = Array.prototype.slice.call(document.querySelectorAll('.tabs [role="tab"]'));
+            function selectTab(tab, focus) {
+                tabs.forEach(function (t) {
+                    var on = t === tab;
+                    t.setAttribute('aria-selected', String(on));
+                    t.tabIndex = on ? 0 : -1;
+                    document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+                });
+                if (focus) tab.focus();
+            }
+            tabs.forEach(function (tab, i) {
+                tab.addEventListener('click', function () { selectTab(tab, false); });
+                tab.addEventListener('keydown', function (e) {
+                    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+                        e.preventDefault();
+                        var next = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+                        selectTab(next, true);
+                    }
+                });
+            });
+        })();
+    </script>
+</body>
+</html>
