@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>กินไรดี สุ่มร้านใกล้ตัว</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="เขย่าเซียมซีสุ่มร้านอาหารใกล้ตัว เทียบค่าส่งโดยประมาณ แล้วเปิด LINE MAN GrabFood หรือ ShopeeFood">
+<meta name="theme-color" content="#c4281c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="กินไรดี">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;600;700&family=Chonburi&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<section id="home">
+  <header><h1>กินไรดี</h1><button class="quiet install" hidden>ติดตั้งแอป</button></header>
+  <p>วันนี้อยากได้อะไร เลือกหมวดแล้วเขย่าสุ่มร้านใกล้ตัว</p>
+  <nav aria-label="หมวด">
+    <a href="#food" data-cat="food"><span>อาหาร<small>ร้านอาหาร ฟาสต์ฟู้ด ศูนย์อาหาร</small></span>
+      <svg viewBox="0 0 200 170" aria-hidden="true"><ellipse cx="106" cy="158" rx="70" ry="9" fill="var(--deep)"/>
+        <path d="M128 66L176 4M140 70L192 14" stroke="#fbe3ab" stroke-width="7" stroke-linecap="round"/>
+        <ellipse cx="100" cy="76" rx="82" ry="23" fill="#fff"/><ellipse cx="100" cy="77" rx="71" ry="17" fill="#e58a2c"/>
+        <path d="M42 78q14-17 28 0t28 0 28 0 28 0M54 87q14-15 28 0t28 0 28 0" fill="none" stroke="#ffe3a1" stroke-width="6" stroke-linecap="round"/>
+        <ellipse cx="72" cy="70" rx="18" ry="11" fill="#fff"/><circle cx="72" cy="69" r="7" fill="#f6b52e"/>
+        <path d="M108 68q12-12 24 0M118 76q10-10 20 0" fill="none" stroke="#3f8f3a" stroke-width="6" stroke-linecap="round"/>
+        <path d="M18 78q82 44 164 0-4 56-50 74H68Q22 134 18 78z" fill="#fff"/><path d="M182 78q-4 56-50 74h-26q46-20 50-64z" fill="#e9d6cf"/>
+        <path d="M23 104q77 38 154 0" fill="none" stroke="var(--red)" stroke-width="6"/></svg></a>
+    <a href="#drink" data-cat="drink"><span>เครื่องดื่ม<small>กาแฟ ชา น้ำผลไม้</small></span>
+      <svg viewBox="0 0 200 170" aria-hidden="true"><ellipse cx="108" cy="160" rx="54" ry="8" fill="var(--deep)"/>
+        <path d="M104 60L122 4h22" fill="none" stroke="#fff" stroke-width="8" stroke-linejoin="round"/>
+        <path d="M54 42h92l-13 116H67z" fill="#fff3dc"/><path d="M57 66h86l-10 92H67z" fill="#ee8a35"/>
+        <path d="M57 66h86l-3 24q-20 14-40 0t-40 4z" fill="#ffdcae"/>
+        <g fill="#fff" opacity=".6"><rect x="72" y="74" width="20" height="20" rx="4" transform="rotate(-12 82 84)"/><rect x="106" y="82" width="20" height="20" rx="4" transform="rotate(14 116 92)"/></g>
+        <path d="M122 42h24l-13 116h-20z" fill="#a34a10" opacity=".25"/>
+        <g fill="#4a1c0c"><circle cx="78" cy="148" r="6"/><circle cx="93" cy="150" r="6"/><circle cx="108" cy="148" r="6"/><circle cx="123" cy="149" r="6"/><circle cx="86" cy="137" r="6"/><circle cx="102" cy="137" r="6"/><circle cx="117" cy="137" r="6"/></g>
+        <rect x="48" y="34" width="104" height="12" rx="6" fill="#fff"/></svg></a>
+    <a href="#dessert" data-cat="dessert"><span>ของหวาน<small>เบเกอรี่ ไอศกรีม ขนม</small></span>
+      <svg viewBox="0 0 200 170" aria-hidden="true"><ellipse cx="106" cy="160" rx="56" ry="8" fill="var(--deep)"/>
+        <path d="M134 44L166 8" stroke="#f0bd62" stroke-width="12" stroke-linecap="round"/>
+        <circle cx="70" cy="62" r="30" fill="#fff0d2"/><circle cx="130" cy="62" r="30" fill="#8a4a2c"/><circle cx="100" cy="42" r="32" fill="#ffb3c7"/>
+        <path d="M121 18a32 32 0 0 1-12 55 40 40 0 0 0 12-55z" fill="#ee88a4"/>
+        <circle cx="98" cy="10" r="9" fill="#d3202b"/>
+        <path d="M32 74h136q-4 46-52 52v18h18q12 0 12 14H54q0-14 12-14h18v-18Q36 120 32 74z" fill="#fff"/>
+        <path d="M168 74q-4 46-52 52v18h18q12 0 12 14h-32v-36q30-10 34-48z" fill="#f0cfd9"/>
+        <path d="M38 90h124" stroke="var(--red)" stroke-width="6"/></svg></a>
+  </nav>
+</section>
+
+<main id="app" hidden>
+  <section class="shaker" aria-label="สุ่มร้าน">
+    <header>
+      <h1 id="title" tabindex="-1">กินไรดี</h1>
+      <a class="quiet" href="#">เปลี่ยนหมวด</a>
+    </header>
+    <p id="where" role="status">ยังไม่รู้ตำแหน่งของคุณ</p>
+
+    <svg id="cup" viewBox="0 0 320 300" role="img" aria-label="กระบอกเซียมซี">
+      <defs>
+        <linearGradient id="bamboo"><stop offset="0" stop-color="#f6cf7a"/><stop offset="1" stop-color="#d9973a"/></linearGradient>
+        <clipPath id="body"><path d="M88 118h144l-12 158q-60 18-120 0z"/></clipPath>
+      </defs>
+      <ellipse cx="172" cy="282" rx="104" ry="13" fill="var(--deep)"/>
+      <g id="shake">
+        <ellipse cx="160" cy="118" rx="72" ry="17" fill="#6b2a12"/>
+        <g id="sticks"></g>
+        <path d="M88 118q72 34 144 0l-12 158q-60 18-120 0z" fill="url(#bamboo)"/>
+        <g clip-path="url(#body)">
+          <path d="M184 137q30-4 50-19v170h-60z" fill="#b8742a" opacity=".4"/>
+          <path d="M84 166q76 32 152 0v72q-76 32-152 0z" fill="var(--deep)"/>
+          <path d="M84 166q76 32 152 0M84 238q76 32 152 0" fill="none" stroke="#ffe3a1" stroke-width="4"/>
+        </g>
+        <path d="M88 118q72 34 144 0" fill="none" stroke="#fff0c4" stroke-width="5" stroke-linecap="round"/>
+        <text id="count" x="160" y="229" text-anchor="middle">หิวยัง</text>
+      </g>
+    </svg>
+
+    <button id="draw">เขย่าหาร้าน</button>
+
+    <fieldset id="radius"><legend>ไกลไม่เกิน</legend></fieldset>
+    <fieldset id="kinds"><legend>อยากได้</legend></fieldset>
+
+    <form id="place">
+      <label for="q">หรือระบุย่านเอง</label>
+      <div class="join"><input id="q" type="search" placeholder="เช่น อารีย์ กรุงเทพ" enterkeyhint="search" autocomplete="off" required><button>ใช้ย่านนี้</button></div>
+      <button type="button" id="gps" class="quiet">ใช้ตำแหน่งปัจจุบัน</button>
+    </form>
+  </section>
+
+  <section class="tray" aria-label="ร้านที่สุ่มได้">
+    <article id="slip" aria-live="polite" tabindex="-1">
+      <h2>ใบเซียมซียังว่างอยู่</h2>
+      <p>กดเขย่า แล้วอนุญาตให้ใช้ตำแหน่ง ระบบจะหยิบร้านใกล้คุณมาให้หนึ่งร้าน</p>
+    </article>
+    <footer>
+      <p>ตำแหน่งของคุณถูกส่งไปยังบริการแผนที่ OpenStreetMap (Overpass, Nominatim, OSRM) เพื่อหาร้านและระยะทางเท่านั้น ค่าส่งและลิงก์ที่คุณบันทึกเก็บอยู่ในเครื่องนี้</p>
+      <p>ข้อมูลร้าน © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">ผู้ร่วมสร้าง OpenStreetMap</a> แอปนี้ไม่ได้เกี่ยวข้องกับ LINE MAN, Grab หรือ Shopee</p>
+    </footer>
+  </section>
+</main>
+<div id="toast" role="status"></div>
+<script src="app.js"></script>
+</body>
+</html>

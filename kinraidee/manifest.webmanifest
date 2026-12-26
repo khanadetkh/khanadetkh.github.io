@@ -1,0 +1,23 @@
+{
+  "id": "/kinraidee/",
+  "name": "กินไรดี สุ่มร้านใกล้ตัว",
+  "short_name": "กินไรดี",
+  "description": "สุ่มร้านอาหารใกล้ตัว แล้วเปิด LINE MAN GrabFood หรือ ShopeeFood",
+  "lang": "th",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#c4281c",
+  "theme_color": "#c4281c",
+  "categories": ["food"],
+  "shortcuts": [
+    { "name": "สุ่มอาหาร", "url": "./#food" },
+    { "name": "สุ่มเครื่องดื่ม", "url": "./#drink" },
+    { "name": "สุ่มของหวาน", "url": "./#dessert" }
+  ],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
