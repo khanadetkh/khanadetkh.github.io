@@ -35,8 +35,10 @@ header{display:flex;justify-content:space-between;align-items:center}
 @keyframes shake{25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}
 #s4{transition:transform .35s ease-out}
 .picked #s4{transform:translateY(-34px)}
-#draw{display:block;width:100%;min-height:60px;font-size:21px;font-weight:700;background:var(--gold);color:#4a120c;margin:10px 0 18px;box-shadow:0 4px 0 var(--deep)}
+#draw{display:block;width:100%;min-height:60px;font-size:21px;font-weight:700;background:var(--gold);color:#4a120c;margin:10px 0 14px;box-shadow:0 4px 0 var(--deep)}
 #draw:active{transform:translateY(3px);box-shadow:0 1px 0 var(--deep)}
+#motion{display:block;margin:0 auto 10px}
+#motionhint{text-align:center;font-weight:600;margin:0 0 14px}
 fieldset{border:0;margin:0 0 12px;padding:0;display:flex;flex-wrap:wrap;gap:8px}
 legend{padding:0 0 6px;font-weight:600}
 fieldset label{position:relative}

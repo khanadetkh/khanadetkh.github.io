@@ -248,10 +248,11 @@ function setBusy(on, label) {
 }
 const wait = ms => new Promise(r => setTimeout(r, ms));
 
-async function draw({ relocate = false } = {}) {
+async function draw({ relocate = false, shaken = false } = {}) {
   if (busy || !cat) return;
   const started = cat;
   $('cup').classList.remove('picked');
+  if (shaken) { scrollTo(0, 0); navigator.vibrate?.(40); }   // กลับไปเห็นกระบอกสั่นตามมือ
   try {
     if (relocate || !pos || (!pos.manual && Date.now() - (pos.t || 0) > 3e5)) {
       setBusy(true, 'กำลังหาตำแหน่ง');
@@ -273,6 +274,7 @@ async function draw({ relocate = false } = {}) {
     render();
     $('cup').classList.add('picked');
     $('slip').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: innerWidth < 820 ? 'start' : 'nearest' });
+    if (shaken) navigator.vibrate?.([30, 50, 70]);
     enrich(current);
   } catch (e) { if (cat === started) showError(e.message); }
   finally { setBusy(false); }
@@ -284,6 +286,7 @@ $('place').addEventListener('submit', async e => {
   e.preventDefault();
   const q = $('q').value.trim();
   if (!q || busy) return;
+  $('q').blur();
   const started = cat;
   setBusy(true, 'กำลังหาย่าน');
   let found = false;
@@ -326,6 +329,55 @@ function route(focus) {
 }
 addEventListener('hashchange', () => route(true));
 route();
+
+/* ---------- เขย่ามือถือเพื่อสุ่ม ----------
+   นับเป็นการเขย่าเมื่อแรงเหวี่ยงกลับทิศ 3 ครั้งใน 1 วินาที เดินหรือวางเครื่องจึงไม่ทำให้สุ่มเอง
+   หลังสุ่มต้องหยุดนิ่งก่อนครู่หนึ่งจึงเขย่ารอบใหม่ได้ */
+const SHAKE = { force: 12, hits: 3, window: 1000, calm: 4, rest: 400 };   // เมตรต่อวินาที²
+const calmMotion = matchMedia('(prefers-reduced-motion:reduce)');
+let gravity = null, swings = [], lastSwing = null, armed = true, stillSince = 0;
+
+function onMotion(e) {
+  let a = e.acceleration;
+  if (a?.x == null) {                       // เครื่องที่ไม่มีไจโร: หักแรงโน้มถ่วงออกเอง
+    const g = e.accelerationIncludingGravity;
+    if (g?.x == null) return;
+    gravity = gravity ? { x: gravity.x * .8 + g.x * .2, y: gravity.y * .8 + g.y * .2, z: gravity.z * .8 + g.z * .2 } : { x: g.x, y: g.y, z: g.z };
+    a = { x: g.x - gravity.x, y: g.y - gravity.y, z: g.z - gravity.z };
+  }
+  $('motion').hidden = true; $('motionhint').hidden = false;   // มีสัญญาณจริงแล้วจึงชวนให้เขย่า
+  const now = performance.now(), force = Math.hypot(a.x, a.y, a.z);
+  if (!busy && !calmMotion.matches) $('shake').style.transform = force > 2 ? `rotate(${Math.max(-12, Math.min(12, -a.x * .8)).toFixed(1)}deg)` : '';
+
+  if (force > SHAKE.calm) stillSince = 0; else stillSince ||= now;
+  if (busy) { armed = false; swings = []; lastSwing = null; return; }
+  if (!armed) { armed = stillSince > 0 && now - stillSince > SHAKE.rest; return; }
+  // ไม่สุ่มทับตอนอยู่หน้าแรก กำลังพิมพ์ หรือกำลังกรอกค่าส่ง
+  if (!cat || document.hidden || document.activeElement?.matches('input:not([type=radio])') || document.querySelector('#fix[open]')) { swings = []; return; }
+
+  swings = swings.filter(t => now - t < SHAKE.window);
+  if (!swings.length) lastSwing = null;
+  if (force > SHAKE.force && (!lastSwing || a.x * lastSwing.x + a.y * lastSwing.y + a.z * lastSwing.z < 0)) {
+    swings.push(now); lastSwing = { x: a.x, y: a.y, z: a.z };
+    if (swings.length >= SHAKE.hits) { swings = []; lastSwing = null; armed = false; $('shake').style.transform = ''; draw({ shaken: true }); }
+  }
+}
+function listenMotion() { removeEventListener('devicemotion', onMotion); addEventListener('devicemotion', onMotion); }
+
+if ('DeviceMotionEvent' in window && matchMedia('(pointer:coarse)').matches) {
+  const ask = DeviceMotionEvent.requestPermission?.bind(DeviceMotionEvent);
+  listenMotion();                           // Android ได้สัญญาณเลย iPhone จะเงียบจนกว่าจะอนุญาต
+  if (ask) {
+    ask().then(s => { if (s === 'granted') listenMotion(); }, () => {});   // เคยอนุญาตแล้วใช้ต่อได้เลย
+    setTimeout(() => { if ($('motionhint').hidden) $('motion').hidden = false; }, 700);   // ไม่มีสัญญาณ ต้องให้ผู้ใช้แตะขอสิทธิ์
+    $('motion').addEventListener('click', async () => {
+      try {
+        if (await ask() === 'granted') { listenMotion(); toast('พร้อมแล้ว เขย่ามือถือได้เลย'); }
+        else toast('ยังไม่ได้อนุญาตเซนเซอร์ ปิดแอปแล้วเปิดใหม่เพื่อลองอีกครั้ง หรือกดปุ่มเขย่าแทน');
+      } catch { toast('เปิดเซนเซอร์ไม่ได้ กดปุ่มเขย่าแทนได้เลย'); }
+    });
+  }
+}
 
 /* ---------- PWA ---------- */
 let installEvent;
