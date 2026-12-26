@@ -85,11 +85,7 @@
     <fieldset id="radius"><legend>ไกลไม่เกิน</legend></fieldset>
     <fieldset id="kinds"><legend>อยากได้</legend></fieldset>
 
-    <form id="place">
-      <label for="q">หรือระบุย่านเอง</label>
-      <div class="join"><input id="q" type="search" placeholder="เช่น อารีย์ กรุงเทพ" enterkeyhint="search" autocomplete="off" required><button>ใช้ย่านนี้</button></div>
-      <button type="button" id="gps" class="quiet">ใช้ตำแหน่งปัจจุบัน</button>
-    </form>
+    <button type="button" id="gps" class="quiet">อัปเดตตำแหน่งของฉัน</button>
   </section>
 
   <section class="tray" aria-label="ร้านที่สุ่มได้">
@@ -97,6 +93,12 @@
       <h2>ใบเซียมซียังว่างอยู่</h2>
       <p>กดเขย่า แล้วอนุญาตให้ใช้ตำแหน่ง ระบบจะหยิบร้านใกล้คุณมาให้หนึ่งร้าน</p>
     </article>
+    <section id="others" aria-labelledby="othersh" hidden>
+      <h2 id="othersh">ไม่สุ่มแล้ว เลือกเองก็ได้</h2>
+      <p id="othersnote" class="note"></p>
+      <ul id="otherlist"></ul>
+      <button id="more" class="save"></button>
+    </section>
     <footer>
       <p>ตำแหน่งของคุณถูกส่งไปยังบริการแผนที่ OpenStreetMap (Overpass, Nominatim, OSRM) เพื่อหาร้านและระยะทางเท่านั้น ค่าส่งและลิงก์ที่คุณบันทึกเก็บอยู่ในเครื่องนี้</p>
       <p>ข้อมูลร้าน © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">ผู้ร่วมสร้าง OpenStreetMap</a> แอปนี้ไม่ได้เกี่ยวข้องกับ LINE MAN, Grab หรือ Shopee</p>

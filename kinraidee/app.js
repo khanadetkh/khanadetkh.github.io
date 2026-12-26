@@ -44,15 +44,17 @@ const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem('kinraidee:' + k)) ?? d; } catch { return d; } };
 const save = (k, v) => { try { localStorage.setItem('kinraidee:' + k, JSON.stringify(v)); } catch { /* โหมดส่วนตัว/พื้นที่เต็ม */ } };
 
-let pos = load('pos', null);          // {lat, lon, label, manual}
+let pos = load('pos', null);          // {lat, lon, label, t}
+if (pos?.manual) pos = null;          // ย่านที่เคยพิมพ์ไว้ในเวอร์ชันเก่า
 let pool = load('pool2', null);       // {lat, lon, r, t, list}
-let opts = { r: load('opts', {}).r || 1000, kind: 'all' };
+let opts = { r: load('radius', 3000), kind: 'all' };
 let cat = null;                       // food | drink | dessert, null = หน้าแรก
 let fees = load('fees', {});          // {placeId: {appId: {fee, km}}}
 let links = load('links', {});        // {placeId: {appId: url}}
 let recent = [];
 let current = null;
 let busy = false;
+let others = [], shown = 0;            // ร้านอื่นในรอบสุ่มเดียวกัน เรียงใกล้ไปไกล
 
 /* ---------- คำนวณ ---------- */
 function meters(a, b) {
@@ -129,10 +131,10 @@ async function findPlaces() {
 
 function locate() {
   return new Promise((ok, no) => {
-    if (!navigator.geolocation) return no(new Error('เบราว์เซอร์นี้หาตำแหน่งไม่ได้ พิมพ์ชื่อย่านแทนได้เลย'));
+    if (!navigator.geolocation) return no(new Error('เบราว์เซอร์นี้หาตำแหน่งไม่ได้ ลองเปิดด้วย Safari หรือ Chrome'));
     navigator.geolocation.getCurrentPosition(
-      g => ok({ lat: g.coords.latitude, lon: g.coords.longitude, label: `ใกล้ตำแหน่งของคุณ (คลาดเคลื่อนราว ${distText(g.coords.accuracy)})`, manual: false }),
-      e => no(new Error(e.code === 1 ? 'ยังไม่ได้อนุญาตให้ใช้ตำแหน่ง เปิดสิทธิ์ในเบราว์เซอร์ หรือพิมพ์ชื่อย่านแทน' : 'หาตำแหน่งไม่เจอ ลองใหม่ หรือพิมพ์ชื่อย่านแทน')),
+      g => ok({ lat: g.coords.latitude, lon: g.coords.longitude, label: `ใกล้ตำแหน่งของคุณ (คลาดเคลื่อนราว ${distText(g.coords.accuracy)})` }),
+      e => no(new Error(e.code === 1 ? 'ยังไม่ได้อนุญาตให้ใช้ตำแหน่ง เปิดสิทธิ์ตำแหน่งให้เว็บนี้ในการตั้งค่า แล้วเขย่าใหม่' : 'หาตำแหน่งไม่เจอ เช็กว่าเปิด GPS อยู่ แล้วเขย่าใหม่')),
       { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 });
   });
 }
@@ -160,7 +162,7 @@ function toast(t) {
   clearTimeout(toast.t); toast.t = setTimeout(() => $('toast').classList.remove('on'), 4500);
 }
 function showError(msg) {
-  current = null;
+  current = null; $('others').hidden = true;
   $('slip').innerHTML = `<h2>ยังสุ่มไม่ได้</h2><p class="err">${esc(msg)}</p>`;
   $('slip').scrollIntoView({ block: 'nearest' });
 }
@@ -175,6 +177,41 @@ function showStatus() {
   $('count').textContent = fits ? `${matching().length.toLocaleString()} ร้าน` : 'หิวยัง';
 }
 
+const describe = p => [KIND_TH[p.kind], ...p.cuisine.split(/[;,]/).map(c => CUISINE_TH[c.trim()] || c.trim().replace(/_/g, ' '))].filter(Boolean).join(' · ');
+
+/* แสดงร้านที่สุ่มได้หรือที่ผู้ใช้เลือกเองจากรายชื่อ */
+const roadGuess = p => meters(pos, p) * 1.3;
+function show(p) {
+  if (!recent.includes(p.id)) recent.push(p.id);
+  current = { ...p, from: { lat: pos.lat, lon: pos.lon }, road: roadGuess(p) };
+  render(); renderOthers();
+  $('slip').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: innerWidth < 820 ? 'start' : 'nearest' });
+  enrich(current);
+}
+function listOthers(all) {
+  const names = new Set();                 // ร้านหลายสาขาแสดงเฉพาะสาขาที่ใกล้สุด
+  others = all.map(p => ({ p, m: roadGuess(p) })).sort((a, b) => a.m - b.m).filter(({ p }) => !names.has(p.name) && names.add(p.name));
+  shown = 5;
+}
+function renderOthers() {
+  const list = others.filter(o => o.p.id !== current.id);
+  $('others').hidden = !list.length;
+  $('othersnote').textContent = `${CATS[cat].name}ใกล้คุณอีก ${list.length.toLocaleString()} ร้าน เรียงจากใกล้ที่สุด ระยะทางโดยประมาณ`;
+  $('otherlist').innerHTML = list.slice(0, shown).map(({ p, m }) => `<li><button data-id="${esc(p.id)}"><span>${esc(p.name)}<small>${esc(describe(p))}</small></span><b>${distText(m)}</b></button></li>`).join('');
+  const left = list.length - shown;
+  $('more').hidden = left <= 0;
+  $('more').textContent = `ดูอีก ${Math.min(10, left)} ร้าน`;
+}
+$('otherlist').addEventListener('click', e => {
+  const o = others.find(x => x.p.id === e.target.closest('button')?.dataset.id);
+  if (!o || busy) return;
+  show(o.p); $('slip').focus({ preventScroll: true });
+});
+$('more').addEventListener('click', () => {
+  const from = shown; shown += 10; renderOthers();
+  $('otherlist').querySelectorAll('button')[from]?.focus({ preventScroll: true });
+});
+
 function render() {
   const p = current, km = p.road / 1000, mine = fees[p.id] || {}, own = links[p.id] || {};
   const rows = APPS.map(a => {
@@ -184,7 +221,7 @@ function render() {
   const max = Math.max(60, ...rows.map(r => r.hi));
   // ป้ายถูกสุดขึ้นเมื่อมีราคาจริงครบทั้ง 3 แอปเท่านั้น เพราะช่วงประมาณตัดสินไม่ได้
   const best = rows.every(r => r.real != null) ? Math.min(...rows.map(r => r.real)) : null;
-  const what = [KIND_TH[p.kind], ...p.cuisine.split(/[;,]/).map(c => CUISINE_TH[c.trim()] || c.trim().replace(/_/g, ' '))].filter(Boolean).join(' · ');
+  const what = describe(p);
   const map = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.lat + ',' + p.lon)}`;
   $('slip').innerHTML = `
     <h2>${esc(p.name)}</h2><p>${esc(what)}</p>
@@ -243,7 +280,7 @@ $('slip').addEventListener('submit', e => {
 function setBusy(on, label) {
   busy = on;
   $('cup').classList.toggle('busy', on);
-  for (const b of [$('draw'), $('gps'), $('place').querySelector('.join button')]) b.disabled = on;
+  for (const b of [$('draw'), $('gps')]) b.disabled = on;
   $('draw').textContent = on ? label : current ? 'เขย่าใหม่' : 'เขย่าหาร้าน';
 }
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -254,7 +291,7 @@ async function draw({ relocate = false, shaken = false } = {}) {
   $('cup').classList.remove('picked');
   if (shaken) { scrollTo(0, 0); navigator.vibrate?.(40); }   // กลับไปเห็นกระบอกสั่นตามมือ
   try {
-    if (relocate || !pos || (!pos.manual && Date.now() - (pos.t || 0) > 3e5)) {
+    if (relocate || !pos || Date.now() - (pos.t || 0) > 3e5) {
       setBusy(true, 'กำลังหาตำแหน่ง');
       try { pos = { ...await locate(), t: Date.now() }; }
       catch (e) { if (relocate || !pos) throw e; pos.label = 'ใช้ตำแหน่งล่าสุดที่บันทึกไว้'; }
@@ -269,40 +306,20 @@ async function draw({ relocate = false, shaken = false } = {}) {
     recent = recent.slice(-Math.min(20, Math.floor(all.length / 2)) || recent.length);
     const fresh = all.filter(p => !recent.includes(p.id)), from = fresh.length ? fresh : all;
     const pick = from[Math.floor(Math.random() * from.length)];
-    recent.push(pick.id);
-    current = { ...pick, from: { lat: pos.lat, lon: pos.lon }, road: meters(pos, pick) * 1.3 };
-    render();
+    listOthers(all);
     $('cup').classList.add('picked');
-    $('slip').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: innerWidth < 820 ? 'start' : 'nearest' });
+    show(pick);
     if (shaken) navigator.vibrate?.([30, 50, 70]);
-    enrich(current);
   } catch (e) { if (cat === started) showError(e.message); }
   finally { setBusy(false); }
 }
 
 $('draw').addEventListener('click', () => draw());
 $('gps').addEventListener('click', () => draw({ relocate: true }));
-$('place').addEventListener('submit', async e => {
-  e.preventDefault();
-  const q = $('q').value.trim();
-  if (!q || busy) return;
-  $('q').blur();
-  const started = cat;
-  setBusy(true, 'กำลังหาย่าน');
-  let found = false;
-  try {
-    const [hit] = await getJSON('https://nominatim.openstreetmap.org/search?' + new URLSearchParams({ format: 'jsonv2', limit: 1, countrycodes: 'th', 'accept-language': 'th', q }), {}, 10000);
-    if (!hit) throw new Error(`ไม่เจอ "${q}" ลองเติมชื่อเขตหรือจังหวัด`);
-    pos = { lat: +hit.lat, lon: +hit.lon, label: 'แถว ' + hit.display_name.split(',').slice(0, 3).join(' '), manual: true, t: Date.now() };
-    save('pos', pos); showStatus(); found = true;
-  } catch (err) { showError(/^ไม่เจอ/.test(err.message) ? err.message : 'ค้นหาย่านไม่ได้ในตอนนี้ ลองใหม่อีกครั้ง'); }
-  setBusy(false);
-  if (found && cat === started) draw();
-});
 
 function chips(box, list, key) {
   box.insertAdjacentHTML('beforeend', list.map(([v, t]) => `<label><input type="radio" name="${key}" value="${v}" ${opts[key] === v ? 'checked' : ''}><span>${t}</span></label>`).join(''));
-  box.addEventListener('change', e => { opts[key] = +e.target.value; save('opts', { r: opts.r }); showStatus(); });
+  box.addEventListener('change', e => { opts[key] = +e.target.value; save('radius', opts.r); showStatus(); });
 }
 chips($('radius'), RADII, 'r');
 $('kinds').addEventListener('change', e => { opts.kind = e.target.value; showStatus(); });
@@ -320,7 +337,7 @@ function route(focus) {
   if (!cat) return;
   current = null; recent = []; opts.kind = 'all';
   $('title').textContent = CATS[cat].name;
-  $('slip').innerHTML = emptySlip; $('cup').classList.remove('picked');
+  $('others').hidden = true; $('slip').innerHTML = emptySlip; $('cup').classList.remove('picked');
   $('kinds').querySelectorAll('label').forEach(l => l.remove());
   $('kinds').insertAdjacentHTML('beforeend', CATS[cat].kinds.map(([v, t]) => `<label><input type="radio" name="kind" value="${v}" ${v === 'all' ? 'checked' : ''}><span>${t}</span></label>`).join(''));
   if (!busy) $('draw').textContent = 'เขย่าหาร้าน';
